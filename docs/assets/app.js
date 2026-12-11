@@ -129,7 +129,7 @@
       if (correo) payload._replyto = correo;
       var btns = f.querySelectorAll('button[type=submit]');
       btns.forEach(function (b) { b.disabled = true; });
-      fetch('https://formsubmit.co/ajax/' + f.dataset.mail, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify(payload) })
+      fetch('https://formsubmit.co/ajax/' + (f.dataset.fs || f.dataset.mail), { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify(payload) })
         .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
         .then(function () {
           if (ok) { ok.textContent = porWA ? 'Listo. También enviamos una copia de tu solicitud a nuestro correo.' : 'Listo, recibimos tu solicitud. Te contactaremos pronto.'; ok.classList.add('on'); }

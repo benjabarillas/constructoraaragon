@@ -184,7 +184,7 @@ def phero(path_items, title_lines, lead, bg, btns=True, extra=""):
 def form_html(pre_tipo=None, pre_comuna=None):
     tipos = "".join(f'<label><input type="checkbox" name="tipo" value="{e(s["name"])}"{" checked" if pre_tipo == s["slug"] else ""}><span>{e(s["short"])}</span></label>' for s in SERVICES) + '<label><input type="checkbox" name="tipo" value="Otro"><span>Otro</span></label>'
     coms = '<option value="">Selecciona tu comuna</option>' + "".join(f'<option{" selected" if pre_comuna == c["slug"] else ""}>{e(c["name"])}</option>' for c in COMUNAS) + '<option>Otra comuna</option>'
-    return f'''<form class="form" data-wa="{SITE['phone'].lstrip('+')}" data-mail="{SITE['email']}" novalidate>
+    return f'''<form class="form" data-wa="{SITE['phone'].lstrip('+')}" data-mail="{SITE['email']}" data-fs="771079f0c7a9f716b30f0042b397f826" novalidate>
   <div class="campo"><label for="f-nombre">Nombre</label><input id="f-nombre" name="nombre" autocomplete="name" required></div>
   <div class="campo"><label for="f-empresa">Empresa <em>(opcional)</em></label><input id="f-empresa" name="empresa" autocomplete="organization"></div>
   <div class="campo"><label for="f-tel">Teléfono</label><input id="f-tel" name="telefono" type="tel" autocomplete="tel" placeholder="+56 9"></div>
