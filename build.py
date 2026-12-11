@@ -11,6 +11,10 @@ SRC = os.path.join(os.path.dirname(__file__), "src")
 P = {p["slug"]: p for p in PROJECTS}
 S = {s["slug"]: s for s in SERVICES}
 C = {c["slug"]: c for c in COMUNAS}
+import unicodedata
+DESTACADAS = COMUNAS[:8]  # para el pie de página
+COMUNAS = sorted(COMUNAS, key=lambda c: unicodedata.normalize("NFD", c["name"]).encode("ascii", "ignore").decode().lower())
+OTRA_WA = None
 TODAY = date.today().isoformat()
 MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"]
 e = html.escape
@@ -57,7 +61,7 @@ def header(path, claro=True):
 
 def footer():
     servs = "".join(f'<li><a href="/servicios/{s["slug"]}/">{e(s["name"])}</a></li>' for s in SERVICES)
-    coms = "".join(f'<li><a href="/comunas/{c["slug"]}/">{e(c["name"])}</a></li>' for c in COMUNAS[:8])
+    coms = "".join(f'<li><a href="/comunas/{c["slug"]}/">{e(c["name"])}</a></li>' for c in DESTACADAS)
     return f'''<section class="cta">
   <div class="wrap">
     {rise("¿Tienes un proyecto|en mente?", "h2")}
@@ -260,8 +264,8 @@ def build_home():
            ("enchape-ladrillo-1", "enchape-de-ladrillo-departamento"), ("quincho-carbon-gas-1", "quincho-carbon-y-gas"), ("piscina-3", "pintura-de-piscina"),
            ("quincho-terraza-interior-2", "ampliacion-quincho-madera-nativa"), ("piso-vinilico-3", "piso-vinilico-centro-kinesiologico"), ("bano-mueble", "remodelacion-de-bano")]
     galeria = "".join(f'<a class="mos" href="/proyectos/{p}/">{img(i, P[p]["title"])}<span>{e(P[p]["title"])}</span></a>' for i, p in gal)
-    tabs = "".join(f'<button role="tab" aria-selected="{"true" if k == 0 else "false"}" aria-controls="cm-{c["slug"]}" id="tb-{c["slug"]}">{e(c["name"])}</button>' for k, c in enumerate(COMUNAS))
-    paneles = "".join(f'''<div class="matriz__panel" role="tabpanel" id="cm-{c["slug"]}" aria-labelledby="tb-{c["slug"]}"{"" if k == 0 else " hidden"}>
+    tabs = "".join(f'<button role="tab" aria-selected="{"true" if c["slug"] == "las-condes" else "false"}" aria-controls="cm-{c["slug"]}" id="tb-{c["slug"]}">{e(c["name"])}</button>' for c in COMUNAS) + f'<a class="matriz__otra" href="{wa("Hola Constructora Aragón, quiero cotizar una obra en otra comuna: ")}" target="_blank" rel="noopener">Otra comuna</a>'
+    paneles = "".join(f'''<div class="matriz__panel" role="tabpanel" id="cm-{c["slug"]}" aria-labelledby="tb-{c["slug"]}"{"" if c["slug"] == "las-condes" else " hidden"}>
       <ul>{"".join(f'<li><a href="/servicios/{s["slug"]}/{c["slug"]}/">{img(s["img"], "", "matriz__img")}<span>{e(s["name"])}<small>en {e(c["name"])}</small></span></a></li>' for s in SERVICES)}</ul>
       <a class="matriz__mas" href="/comunas/{c["slug"]}/">Todo sobre {e(c["name"])}</a></div>''' for k, c in enumerate(COMUNAS))
     faqh = "".join(f'<details><summary>{e(q)}<i></i></summary><p>{e(a)}</p></details>' for q, a in HOME_FAQ)
@@ -364,7 +368,7 @@ def build_servicios():
         projs = [P[x] for x in s["projects"]]
         gal = "".join(pcard(p) for p in projs)
         faq = "".join(f'<details><summary>{e(q)}<i></i></summary><p>{e(a)}</p></details>' for q, a in s["faq"])
-        coms = "".join(f'<li><a href="/servicios/{s["slug"]}/{c["slug"]}/">{e(s["short"])} en {e(c["name"])}</a></li>' for c in COMUNAS)
+        coms = "".join(f'<li><a href="/servicios/{s["slug"]}/{c["slug"]}/">{e(s["short"])} en {e(c["name"])}</a></li>' for c in COMUNAS) + f'<li><a href="{wa("Hola Constructora Aragón, quiero cotizar " + s["name"].lower() + " en otra comuna: ")}" target="_blank" rel="noopener">Otra comuna</a></li>'
         inc = "".join(f"<li>{e(i)}</li>" for i in s["includes"])
         otros = "".join(f'<li><a href="/servicios/{o["slug"]}/">{e(o["name"])}</a></li>' for o in SERVICES if o is not s)
         body = phero([("Inicio", "/"), ("Servicios", "/servicios/"), (s["name"], f"/servicios/{s['slug']}/")], s["name"], s["lead"], s["img"]) + f'''
@@ -459,7 +463,7 @@ def build_combos():
 
 # ---------------------------------------------------------------- Comunas
 def build_comunas():
-    lis = "".join(f'<li><a href="/comunas/{c["slug"]}/">{e(c["name"])}<span aria-hidden="true">{ICON_FLECHA}</span></a></li>' for c in COMUNAS)
+    lis = "".join(f'<li><a href="/comunas/{c["slug"]}/">{e(c["name"])}<span aria-hidden="true">{ICON_FLECHA}</span></a></li>' for c in COMUNAS) + f'''<li><a href="{wa('Hola Constructora Aragón, quiero cotizar una obra en otra comuna: ')}" target="_blank" rel="noopener">Otra comuna<span aria-hidden="true">{ICON_FLECHA}</span></a></li>'''
     body = phero([("Inicio", "/"), ("Comunas", "/comunas/")], "Dónde|trabajamos", f"Oficina en {SITE['address']}. Ejecutamos obras en estas comunas de Santiago.", "terraza-ampliacion-3") + f'<section class="sec"><div class="wrap"><ul class="comunas">{lis}</ul></div></section>'
     page("/comunas/", "Constructora en Santiago por comuna | Constructora Aragón", "Constructora Aragón ejecuta obras de construcción, remodelación y ampliación en Las Condes, Vitacura, Lo Barnechea, Providencia, Ñuñoa, La Reina y más comunas de Santiago.", body)
     for c in COMUNAS:

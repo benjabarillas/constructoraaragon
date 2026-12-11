@@ -79,6 +79,8 @@
   /* ---------- Servicios por comuna (pestañas) ---------- */
   document.querySelectorAll('.matriz').forEach(function (m) {
     var tabs = m.querySelectorAll('[role=tab]');
+    var cont = m.querySelector('.matriz__tabs'), sel = m.querySelector('[aria-selected=true]');
+    if (cont && sel && cont.scrollWidth > cont.clientWidth) cont.scrollLeft = sel.offsetLeft - cont.offsetLeft - 16;
     tabs.forEach(function (t, i) {
       t.addEventListener('click', function () {
         tabs.forEach(function (x) { var on = x === t; x.setAttribute('aria-selected', on); document.getElementById(x.getAttribute('aria-controls')).hidden = !on; });
@@ -135,18 +137,23 @@
         payload.email = correo;
         payload._autoresponse = 'Hola ' + nombre + ', recibimos tu solicitud de cotización en Constructora Aragón. Te contactaremos a la brevedad. Si quieres adelantar, escríbenos por WhatsApp al +56 9 8411 8639 y envíanos fotos del lugar. — Constructora Aragón · constructoraaragon.cl';
       }
-      var btns = f.querySelectorAll('button[type=submit]');
-      btns.forEach(function (b) { b.disabled = true; });
-      fetch('https://formsubmit.co/ajax/' + (f.dataset.fs || f.dataset.mail), { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify(payload) })
-        .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-        .then(function () {
-          if (ok) { ok.textContent = porWA ? 'Listo. También enviamos una copia de tu solicitud a nuestro correo.' : 'Listo, recibimos tu solicitud. Te contactaremos pronto.'; ok.classList.add('on'); }
-          if (!porWA) f.reset();
-        })
-        .catch(function () {
-          if (!porWA && err) { err.innerHTML = 'No pudimos enviar el formulario. Escríbenos por WhatsApp al +56 9 8411 8639 o a ' + f.dataset.mail + '.'; err.classList.add('on'); }
-        })
-        .finally(function () { btns.forEach(function (b) { b.disabled = false; }); });
+      var envio = fetch('https://formsubmit.co/ajax/' + (f.dataset.fs || f.dataset.mail), { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify(payload), signal: (window.AbortSignal && AbortSignal.timeout) ? AbortSignal.timeout(12000) : undefined })
+        .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || String(j.success) === 'false') throw new Error(j.message || r.status); return j; }); });
+      if (porWA) { envio.catch(function () {}); return; }
+      var btn = e.submitter, txtBtn = btn ? btn.innerHTML : '';
+      if (btn) { btn.disabled = true; btn.classList.add('btn--cargando'); btn.innerHTML = '<span>Enviando…</span>'; }
+      if (err) err.classList.remove('on');
+      envio.then(function () {
+        var panel = document.createElement('div');
+        panel.className = 'form__exito'; panel.setAttribute('role', 'status'); panel.tabIndex = -1;
+        panel.innerHTML = '<span class="form__check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span>' +
+          '<h3>¡Solicitud enviada!</h3><p>Gracias, ' + nombre.replace(/[<>&]/g, '') + '. Recibimos tus datos y te contactaremos a la brevedad.' + (correo ? ' Te enviamos una confirmación a tu correo.' : '') + '</p>' +
+          '<div class="btns"><a class="btn btn--rojo" href="https://wa.me/' + f.dataset.wa + '" target="_blank" rel="noopener"><span>Adelantar por WhatsApp</span></a><button type="button" class="btn btn--linea"><span>Enviar otra solicitud</span></button></div>';
+        f.hidden = true; f.parentNode.insertBefore(panel, f.nextSibling); panel.focus();
+        panel.querySelector('button').addEventListener('click', function () { panel.remove(); f.reset(); f.hidden = false; });
+      }).catch(function (x) {
+        if (err) { err.innerHTML = 'No se pudo enviar la solicitud. Escríbenos por WhatsApp al <a href="https://wa.me/' + f.dataset.wa + '" target="_blank" rel="noopener">+56 9 8411 8639</a> o a ' + f.dataset.mail + '.'; err.classList.add('on'); }
+      }).finally(function () { if (btn) { btn.disabled = false; btn.classList.remove('btn--cargando'); btn.innerHTML = txtBtn; } });
     });
   });
 
