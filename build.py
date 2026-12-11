@@ -109,7 +109,8 @@ def migas(items):
         out.append(f'<a href="{u}">{e(n)}</a>' if i < len(items) - 1 else f'<span aria-current="page">{e(n)}</span>')
     return '<nav class="migas" aria-label="Ruta">' + '<span aria-hidden="true">/</span>'.join(out) + '</nav>'
 
-def page(path, title, desc, body, og_img="terraza-ampliacion-1", ld=None, claro=True):
+def page(path, title, desc, body, og_img="default", ld=None, claro=True, preload=""):
+    preload = f'<link rel="preload" as="image" href="/img/{preload}.webp" fetchpriority="high">' if preload else ""
     lds = "".join(f'<script type="application/ld+json">{json.dumps(x, ensure_ascii=False)}</script>' for x in (ld or []))
     doc = f'''<!doctype html>
 <html lang="es-CL">
@@ -121,10 +122,15 @@ def page(path, title, desc, body, og_img="terraza-ampliacion-1", ld=None, claro=
 <link rel="canonical" href="{SITE['url']}{path}">
 <meta property="og:type" content="website"><meta property="og:locale" content="es_CL"><meta property="og:site_name" content="Constructora Aragón">
 <meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}">
-<meta property="og:url" content="{SITE['url']}{path}"><meta property="og:image" content="{SITE['url']}/img/{og_img}.webp">
-<meta name="twitter:card" content="summary_large_image">
+<meta property="og:url" content="{SITE['url']}{path}">
+<meta property="og:image" content="{SITE['url']}/og/{og_img}.jpg"><meta property="og:image:secure_url" content="{SITE['url']}/og/{og_img}.jpg">
+<meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{e(title)}">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{e(title)}"><meta name="twitter:description" content="{e(desc)}"><meta name="twitter:image" content="{SITE['url']}/og/{og_img}.jpg">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="geo.region" content="CL-RM"><meta name="geo.placename" content="Las Condes, Santiago">
 <meta name="theme-color" content="#111111">
-<link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/logo.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">{preload}
 <link rel="preload" href="/assets/fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css">
 {lds}
@@ -223,6 +229,14 @@ def proceso():
 </div></section>'''
 
 # ---------------------------------------------------------------- Portada
+HOME_FAQ = [
+    ("¿En qué comunas trabajan?", "Tenemos oficina en Las Condes y ejecutamos obras en distintas comunas de Santiago, como Vitacura, Lo Barnechea, Providencia, Ñuñoa, La Reina, Peñalolén, La Florida, Macul, Huechuraba, Colina y Puente Alto."),
+    ("¿Cómo pido una cotización?", "Escríbenos por WhatsApp al +56 9 8411 8639 o completa el formulario de contacto. Si puedes, envía fotos del lugar, medidas aproximadas y la comuna de la obra."),
+    ("¿Trabajan con empresas?", "Sí. Además de casas y departamentos, ejecutamos remodelaciones y habilitaciones de oficinas y locales, como la remodelación del segundo piso de Heal Chile."),
+    ("¿Qué tipo de obras hacen?", "Ampliaciones, remodelación de cocinas y baños, quinchos, terrazas y pérgolas, pisos y porcelanato, pintura y remodelaciones integrales."),
+    ("¿Me ayudan con el permiso municipal?", "Te orientamos sobre el trámite ante la Dirección de Obras Municipales de tu comuna antes de empezar una ampliación."),
+]
+
 def build_home():
     tiles = ["terraza-ampliacion-1", "quincho-carbon-gas-1", "cocina-isla-2", "quincho-terraza-interior-2", "enchape-ladrillo-1"]
     mosaico = f'<div class="hero__tile">{img("terraza-ampliacion-1", "", lazy=False)}</div>' 
@@ -245,6 +259,8 @@ def build_home():
     paneles = "".join(f'''<div class="matriz__panel" role="tabpanel" id="cm-{c["slug"]}" aria-labelledby="tb-{c["slug"]}"{"" if k == 0 else " hidden"}>
       <ul>{"".join(f'<li><a href="/servicios/{s["slug"]}/{c["slug"]}/">{img(s["img"], "", "matriz__img")}<span>{e(s["name"])}<small>en {e(c["name"])}</small></span></a></li>' for s in SERVICES)}</ul>
       <a class="matriz__mas" href="/comunas/{c["slug"]}/">Todo sobre {e(c["name"])}</a></div>''' for k, c in enumerate(COMUNAS))
+    faqh = "".join(f'<details><summary>{e(q)}<i></i></summary><p>{e(a)}</p></details>' for q, a in HOME_FAQ)
+    home_faq_html = f'''<section class="sec"><div class="wrap cols"><div>{rise("Preguntas|frecuentes")}<p class="muted" data-fade style="margin-top:20px">¿Otra duda? Escríbenos por WhatsApp.</p></div><div class="faq">{faqh}</div></div></section>'''
     body = f'''
 <section class="hero">
   <div class="hero__mosaico" aria-hidden="true">{mosaico}</div>
@@ -325,9 +341,9 @@ def build_home():
   </div>
 </section>
 '''
-    page("/", "Constructora Aragón | Construcción, remodelación y ampliación en Santiago",
-         "Constructora en Las Condes: ampliaciones, remodelación de cocinas y baños, quinchos, terrazas, pisos y pintura en Santiago. Cotiza por WhatsApp.",
-         body, ld=[ld_business()])
+    page("/", "Constructora Aragón | Constructora en Las Condes y Santiago",
+         "Constructora en Las Condes: ampliaciones, remodelación de cocinas y baños, quinchos, terrazas, pisos y pintura en Santiago. Obras reales y cotización por WhatsApp.",
+         body + home_faq_html, ld=[ld_business(), ld_faq(HOME_FAQ), {"@context": "https://schema.org", "@type": "WebSite", "name": SITE["name"], "url": SITE["url"] + "/", "inLanguage": "es-CL"}], preload="terraza-ampliacion-1")
 
 # ---------------------------------------------------------------- Servicios
 def build_servicios():
@@ -366,7 +382,7 @@ def build_servicios():
   <h3 style="margin:56px 0 20px">Otros servicios</h3><ul class="enlaces">{otros}</ul>
 </div></section>'''
         page(f"/servicios/{s['slug']}/", f"{s['name']} en Santiago | Constructora Aragón",
-             f"{s['lead']} Obras reales y cotización por WhatsApp con Constructora Aragón.", body, og_img=s["img"],
+             f"{s['lead']} Obras reales y cotización por WhatsApp con Constructora Aragón.", body, og_img="s-"+s["slug"],
              ld=[ld_crumbs([("Inicio", "/"), ("Servicios", "/servicios/"), (s["name"], f"/servicios/{s['slug']}/")]), ld_faq(s["faq"]),
                  {"@context": "https://schema.org", "@type": "Service", "name": s["name"], "description": s["lead"], "provider": {"@id": SITE["url"] + "/#empresa"}, "areaServed": [c["name"] for c in COMUNAS]}])
 
@@ -426,14 +442,14 @@ def build_combos():
 </div></section>'''
             page(path, f"{s['name']} en {c['name']} | Constructora Aragón",
                  f"{s['name']} en {c['name']}. {s['lead']} Cotiza por WhatsApp con Constructora Aragón.",
-                 body, og_img=s["img"], ld=[ld_crumbs(crumbs), ld_faq(faqs),
+                 body, og_img="s-"+s["slug"], ld=[ld_crumbs(crumbs), ld_faq(faqs),
                  {"@context": "https://schema.org", "@type": "Service", "name": f"{s['name']} en {c['name']}", "provider": {"@id": SITE["url"] + "/#empresa"}, "areaServed": {"@type": "City", "name": c["name"]}}])
 
 # ---------------------------------------------------------------- Comunas
 def build_comunas():
     lis = "".join(f'<li><a href="/comunas/{c["slug"]}/">{e(c["name"])}<span aria-hidden="true">{ICON_FLECHA}</span></a></li>' for c in COMUNAS)
     body = phero([("Inicio", "/"), ("Comunas", "/comunas/")], "Dónde|trabajamos", f"Oficina en {SITE['address']}. Ejecutamos obras en estas comunas de Santiago.", "terraza-ampliacion-3") + f'<section class="sec"><div class="wrap"><ul class="comunas">{lis}</ul></div></section>'
-    page("/comunas/", "Comunas donde trabajamos | Constructora Aragón", "Constructora Aragón ejecuta obras de construcción, remodelación y ampliación en Las Condes, Vitacura, Lo Barnechea, Providencia, Ñuñoa, La Reina y más comunas de Santiago.", body)
+    page("/comunas/", "Constructora en Santiago por comuna | Constructora Aragón", "Constructora Aragón ejecuta obras de construcción, remodelación y ampliación en Las Condes, Vitacura, Lo Barnechea, Providencia, Ñuñoa, La Reina y más comunas de Santiago.", body)
     for c in COMUNAS:
         rows = servpanel([(f"/servicios/{s['slug']}/{c['slug']}/", s['img'], s['name'], s['lead']) for s in SERVICES])
         cerca = "".join(f'<li><a href="/comunas/{n}/">{e(C[n]["name"])}</a></li>' for n in c["near"] if n in C)
@@ -456,7 +472,7 @@ def build_proyectos():
     body = phero([("Inicio", "/"), ("Proyectos", "/proyectos/")], "Proyectos", "Obras ejecutadas por Constructora Aragón, con fotos del proceso y del resultado final.", "quincho-ampliacion-1", btns=False) + f'''
 <section class="sec"><div class="wrap"><div class="filtros" role="group" aria-label="Filtrar por tipo de obra">{filt}</div><div class="grid-p">{cards}</div></div></section>'''
     page("/proyectos/", "Proyectos y obras realizadas | Constructora Aragón", "Portafolio de obras de Constructora Aragón: ampliaciones, quinchos, cocinas, baños, pisos, pintura y oficinas en Santiago.", body,
-         ld=[ld_crumbs([("Inicio", "/"), ("Proyectos", "/proyectos/")])], og_img="quincho-ampliacion-1")
+         ld=[ld_crumbs([("Inicio", "/"), ("Proyectos", "/proyectos/")])], og_img="p-ampliacion-quincho-madera-nativa")
     for p in PROJECTS:
         gal = "".join(f'<figure>{img(i, p["title"])}</figure>' for i in p["imgs"])
         ad = ""
@@ -482,7 +498,7 @@ def build_proyectos():
 </div></section>
 {ad}
 <section class="sec"><div class="wrap"><div class="sec__cab">{rise("Más proyectos")}</div><div class="grid-p">{"".join(pcard(o, "pcard--claro") for o in otros)}</div></div></section>'''
-        page(f"/proyectos/{p['slug']}/", f"{p['title']} | Proyectos Constructora Aragón", p["text"][:155], body, og_img=p["imgs"][0], ld=[ld_crumbs(crumbs)])
+        page(f"/proyectos/{p['slug']}/", f"{p['title']} | Proyectos Constructora Aragón", p["text"][:155], body, og_img="p-"+p["slug"], ld=[ld_crumbs(crumbs)])
 
 # ---------------------------------------------------------------- Nosotros
 def build_nosotros():
@@ -508,7 +524,7 @@ def build_nosotros():
   <div>{rise("Visión")}<p data-fade class="lead" style="margin-top:24px;color:rgba(255,255,255,.85)">Consolidarnos como una empresa constructora reconocida por su profesionalismo, calidad de ejecución y capacidad para desarrollar proyectos, creciendo de manera sostenible.</p></div>
 </div></section>
 <section class="sec"><div class="wrap"><div class="sec__cab">{rise("Nuestros valores")}<p class="lead" data-fade>Los principios con los que trabajamos en cada obra.</p></div><div class="valores">{vals}</div></div></section>'''
-    page("/nosotros/", "Nosotros | Constructora Aragón", "Constructora Aragón: empresa de construcción en Las Condes, Santiago. Misión, visión y valores de trabajo.", body, ld=[ld_crumbs([("Inicio", "/"), ("Nosotros", "/nosotros/")])], og_img="terraza-obra-3")
+    page("/nosotros/", "Nosotros | Constructora Aragón", "Constructora Aragón: empresa de construcción en Las Condes, Santiago. Misión, visión y valores de trabajo.", body, ld=[ld_crumbs([("Inicio", "/"), ("Nosotros", "/nosotros/")])])
 
 # ---------------------------------------------------------------- Contacto
 def build_contacto():
@@ -538,6 +554,9 @@ def main():
     os.makedirs(OUT)
     shutil.copytree(os.path.join(SRC, "assets"), os.path.join(OUT, "assets"))
     shutil.copytree(os.path.join(SRC, "img"), os.path.join(OUT, "img"))
+    shutil.copytree(os.path.join(SRC, "og"), os.path.join(OUT, "og"))
+    for f in ("favicon-32.png", "apple-touch-icon.png", "favicon.ico"):
+        shutil.copy(os.path.join(SRC, f), os.path.join(OUT, f))
     build_home(); build_servicios(); build_combos(); build_comunas(); build_proyectos(); build_nosotros(); build_contacto(); build_404()
     with open(os.path.join(OUT, "sitemap.xml"), "w") as f:
         f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n')
