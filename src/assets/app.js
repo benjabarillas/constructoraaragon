@@ -148,6 +148,11 @@
   gsap.utils.toArray('[data-parallax]').forEach(function (el) {
     gsap.fromTo(el, { yPercent: -7 }, { yPercent: 7, ease: 'none', scrollTrigger: { trigger: el.parentElement, start: 'top bottom', end: 'bottom top', scrub: true } });
   });
+  gsap.utils.toArray('[data-reveal]').forEach(function (el, i) {
+    var st = { trigger: el.parentElement, start: 'top 78%' };
+    gsap.to(el, { clipPath: 'inset(0 0 0% 0)', duration: 1.4, ease: 'expo.inOut', delay: i % 2 * .18, scrollTrigger: st });
+    gsap.to(el.querySelector('img'), { scale: 1, duration: 2, ease: 'expo.out', delay: i % 2 * .18, scrollTrigger: st });
+  });
   gsap.utils.toArray('.servlist li').forEach(function (li, i) {
     gsap.from(li, { opacity: 0, y: 30, duration: .9, ease: 'power3.out', delay: (i % 4) * .05, scrollTrigger: { trigger: li, start: 'top 94%' } });
   });

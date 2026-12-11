@@ -88,29 +88,26 @@ p{max-width:68ch}
 
 /* ---------- Hero portada ---------- */
 .hero{position:relative;min-height:100svh;background:var(--negro);color:#fff;overflow:hidden;display:flex;align-items:flex-end}
-.hero__mosaico{position:absolute;inset:0;display:grid;grid-template-columns:1.25fr 1fr 1fr;grid-template-rows:1fr 1fr;gap:3px}
+.hero__mosaico{position:absolute;inset:0;display:grid}
 .hero__tile{position:relative;overflow:hidden;background:#222}
 .hero__tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.08)}
-.hero__tile:nth-child(1){grid-row:span 2}
-.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(17,17,17,.55) 0%,rgba(17,17,17,.25) 35%,rgba(17,17,17,.82) 78%,rgba(17,17,17,.95) 100%);pointer-events:none}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(17,17,17,.5) 0%,rgba(17,17,17,.1) 30%,rgba(17,17,17,.55) 62%,rgba(17,17,17,.9) 100%);pointer-events:none}
 .hero__cont{position:relative;z-index:2;width:var(--ancho);margin:0 auto;padding:140px 0 clamp(40px,7vh,84px)}
 .hero__cont .display{max-width:13ch}
 .hero__sub{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:32px;align-items:end;margin-top:clamp(24px,4vh,44px)}
 .hero__sub p{margin:0;max-width:52ch;font-size:clamp(16px,1.3vw,19px);color:rgba(255,255,255,.86)}
 .hero .cota{margin-top:28px;max-width:620px}
 @media (max-width:760px){
-  .hero__mosaico{grid-template-columns:1fr 1fr;grid-template-rows:1.3fr 1fr}
-  .hero__tile:nth-child(1){grid-column:span 2;grid-row:auto}
-  .hero__tile:nth-child(n+4){display:none}
+  .hero .display{font-size:clamp(36px,10.5vw,56px)}
   .hero .cota{max-width:72%}
   .hero__sub{grid-template-columns:1fr}
 }
 
 /* ---------- Franja de servicios en movimiento ---------- */
-.franja{background:var(--rojo);color:#fff;overflow:hidden;white-space:nowrap;padding:18px 0}
-.franja__pista{display:inline-flex;gap:48px;animation:franja 38s linear infinite;font-weight:800;font-size:clamp(20px,2.2vw,30px);font-variation-settings:"wdth" 118;letter-spacing:-.01em}
-.franja__pista span{display:inline-flex;align-items:center;gap:48px}
-.franja__pista span::after{content:"";width:10px;height:10px;background:#fff;transform:rotate(45deg)}
+.franja{background:var(--negro);color:#fff;overflow:hidden;white-space:nowrap;padding:22px 0;border-top:1px solid rgba(255,255,255,.12)}
+.franja__pista{display:inline-flex;gap:56px;animation:franja 50s linear infinite;font-weight:500;font-size:clamp(17px,1.5vw,21px);font-variation-settings:"wdth" 110;letter-spacing:0}
+.franja__pista span{display:inline-flex;align-items:center;gap:56px}
+.franja__pista span::after{content:"";width:7px;height:7px;background:var(--rojo)}
 @keyframes franja{to{transform:translateX(-50%)}}
 
 /* ---------- Secciones ---------- */
@@ -174,7 +171,7 @@ p{max-width:68ch}
 .ad__tirador svg{width:26px;height:26px}
 .ad__rot{position:absolute;bottom:16px;font-weight:600;font-size:14px;background:rgba(17,17,17,.75);color:#fff;padding:7px 12px}
 .ad__rot--a{left:16px}.ad__rot--d{right:16px;background:var(--rojo)}
-.adbloque{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:clamp(28px,4vw,64px);align-items:center}
+.adbloque{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:clamp(28px,4vw,64px);align-items:center}
 @media (max-width:900px){.adbloque{grid-template-columns:1fr}}
 
 /* Pilares */
@@ -319,3 +316,13 @@ p{max-width:68ch}
   .franja__pista{animation:none}
   *{transition-duration:.01ms !important}
 }
+
+/* Proceso y resultado */
+.pr{display:grid;grid-template-columns:1fr 1.25fr;gap:clamp(10px,1.4vw,20px);align-items:end}
+.pr figure{margin:0;position:relative;overflow:hidden;background:#ddd}
+.pr__a{aspect-ratio:4/5}.pr__b{aspect-ratio:4/5}
+.pr img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pr figcaption{position:absolute;left:0;bottom:0;background:#fff;color:var(--negro);font-size:14px;font-weight:600;padding:9px 14px}
+.pr__b figcaption{background:var(--rojo);color:#fff}
+.js-anim [data-reveal]{clip-path:inset(0 0 100% 0)}
+.js-anim [data-reveal] img{transform:scale(1.15)}

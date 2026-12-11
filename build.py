@@ -194,10 +194,10 @@ def form_html(pre_tipo=None, pre_comuna=None):
 # ---------------------------------------------------------------- Portada
 def build_home():
     tiles = ["terraza-ampliacion-1", "quincho-carbon-gas-1", "cocina-isla-2", "quincho-terraza-interior-2", "enchape-ladrillo-1"]
-    mosaico = "".join(f'<div class="hero__tile">{img(t, "", lazy=False)}</div>' for t in tiles[:5])
+    mosaico = f'<div class="hero__tile">{img("terraza-ampliacion-1", "", lazy=False)}</div>' 
     servlist = "".join(f'''<li><a href="/servicios/{s['slug']}/" data-img="/img/{s['img']}.webp">
       {img(s['img'], s['name'], 'mini')}<h3>{e(s['name'])}</h3><p>{e(s['lead'])}</p><span class="flecha">{ICON_FLECHA}</span></a></li>''' for s in SERVICES)
-    dest = ["ampliacion-terraza-casa", "quincho-carbon-y-gas", "ampliacion-quincho-madera-nativa", "remodelacion-oficinas-heal", "enchape-de-ladrillo-departamento", "remodelacion-total-de-cocina"]
+    dest = ["ampliacion-terraza-casa", "quincho-carbon-y-gas", "remodelacion-total-de-cocina", "ampliacion-quincho-madera-nativa", "enchape-de-ladrillo-departamento", "pintura-de-piscina"]
     cards = "".join(pcard(P[s]) for s in dest)
     marquee = "".join(f"<span>{e(s['name'])}</span>" for s in SERVICES)
     pil = [("Compromiso", "Cumplimos lo que acordamos y trabajamos para alcanzar los objetivos de cada proyecto."),
@@ -251,15 +251,12 @@ def build_home():
 
 <section class="sec">
   <div class="wrap adbloque">
-    <div class="ad" style="--pos:50%">
-      {img(ad['after'], 'Terraza terminada')}
-      {img(ad['before'], 'La misma casa antes de la ampliación', 'ad__antes')}
-      <span class="ad__barra"></span>
-      <button class="ad__tirador" role="slider" aria-label="Comparar antes y después" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">{ICON_AD}</button>
-      <span class="ad__rot ad__rot--a">Antes</span><span class="ad__rot ad__rot--d">Después</span>
+    <div class="pr">
+      <figure class="pr__a" data-reveal>{img(ad['before'], 'Casa durante la obra de ampliación')}<figcaption>Durante la obra</figcaption></figure>
+      <figure class="pr__b" data-reveal>{img(ad['after'], 'Terraza terminada')}<figcaption>Terminada</figcaption></figure>
     </div>
     <div>
-      {rise("Del radier|a la terraza.")}
+      {rise("De la obra|a la terraza.")}
       <p data-fade style="margin-top:24px">{e(ad['text'])}</p>
       <div class="btns" data-fade style="margin-top:24px"><a class="btn btn--linea" href="/proyectos/{ad['slug']}/"><span>Ver el proyecto</span></a></div>
     </div>
@@ -328,7 +325,7 @@ def build_servicios():
 INTRO_VARIANTS = [
     "En {com} trabajamos {serv_l} para {mix}. {sect_txt} Cotizamos según tu proyecto y coordinamos la obra para que sepas desde el inicio qué se hará, con qué materiales y en qué plazo.",
     "¿Buscas {serv_l} en {com}? Ejecutamos obras para {mix} de la comuna, {sect_txt2} Te enviamos una cotización con el detalle de las partidas antes de empezar.",
-    "Hacemos {serv_l} en {com}, tanto en {mix}. {sect_txt} Planificamos cada etapa y te mantenemos informado durante todo el trabajo.",
+    "Hacemos {serv_l} en {com} para {mix}. {sect_txt} Planificamos cada etapa y te mantenemos informado durante todo el trabajo.",
 ]
 
 def build_combos():
@@ -379,7 +376,7 @@ def build_combos():
   {form_html(s["slug"], c["slug"])}
 </div></section>'''
             page(path, f"{s['name']} en {c['name']} | Constructora Aragón",
-                 f"{s['name']} en {c['name']}: {s['lead'][0].lower() + s['lead'][1:]} Cotiza por WhatsApp con Constructora Aragón.",
+                 f"{s['name']} en {c['name']}. {s['lead']} Cotiza por WhatsApp con Constructora Aragón.",
                  body, og_img=s["img"], ld=[ld_crumbs(crumbs), ld_faq(faqs),
                  {"@context": "https://schema.org", "@type": "Service", "name": f"{s['name']} en {c['name']}", "provider": {"@id": SITE["url"] + "/#empresa"}, "areaServed": {"@type": "City", "name": c["name"]}}])
 
@@ -415,8 +412,11 @@ def build_proyectos():
         ad = ""
         if p.get("before"):
             ad = f'''<section class="sec sec--gris"><div class="wrap adbloque">
-  <div class="ad">{img(p['after'], 'Después')}{img(p['before'], 'Antes', 'ad__antes')}<span class="ad__barra"></span><button class="ad__tirador" role="slider" aria-label="Comparar antes y después" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">{ICON_AD}</button><span class="ad__rot ad__rot--a">Antes</span><span class="ad__rot ad__rot--d">Después</span></div>
-  <div>{rise("Antes y|después")}<p data-fade style="margin-top:20px">Desliza para comparar el proceso con el resultado.</p></div>
+  <div class="pr">
+      <figure class="pr__a" data-reveal>{img(p['before'], p['title'] + ' durante la obra')}<figcaption>Durante la obra</figcaption></figure>
+      <figure class="pr__b" data-reveal>{img(p['after'], p['title'] + ' terminado')}<figcaption>Terminado</figcaption></figure>
+  </div>
+  <div>{rise("Proceso y|resultado")}<p data-fade style="margin-top:20px">Cada etapa de la obra, desde el inicio hasta la entrega.</p></div>
 </div></section>'''
         rel_serv = [s for s in SERVICES if p["slug"] in s["projects"]]
         rs = "".join(f'<li><a href="/servicios/{s["slug"]}/">{e(s["name"])}</a></li>' for s in rel_serv)
@@ -425,7 +425,7 @@ def build_proyectos():
         body = phero(crumbs, p["title"], p["text"], p["imgs"][0], btns=False) + f'''
 <section class="sec"><div class="wrap">
   <div class="cols" style="margin-bottom:clamp(40px,5vw,72px)">
-    <dl class="ficha"><div><dt>Tipo de obra</dt><dd>{e(p['kind'])}</dd></div><div><dt>Publicado</dt><dd>{fecha(p['date']).capitalize()}</dd></div><div><dt>Ubicación</dt><dd>Santiago</dd></div></dl>
+    <dl class="ficha"><div><dt>Tipo de obra</dt><dd>{e(p['kind'])}</dd></div><div><dt>Publicado</dt><dd>{fecha(p['date']).capitalize()}</dd></div></dl>
     <div><p class="muted" style="margin-top:0">Servicios relacionados</p><ul class="enlaces">{rs}</ul></div>
   </div>
   <div class="galeria">{gal}</div>

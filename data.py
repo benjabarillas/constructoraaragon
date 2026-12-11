@@ -30,7 +30,7 @@ PROJECTS = [
      "kind": "Pisos", "imgs": ["piso-vinilico-1", "piso-vinilico-3", "piso-vinilico-2"],
      "text": "Cambiamos todo el piso de un centro kinesiológico por piso vinílico en un solo fin de semana, para que el centro no tuviera que dejar de atender."},
     {"slug": "remodelacion-oficinas-heal", "title": "Remodelación de segundo piso para Heal Chile", "date": "2024-01",
-     "kind": "Oficinas", "imgs": ["oficina-heal-2", "oficina-heal-1", "oficina-heal-3", "oficina-heal-4"],
+     "kind": "Oficinas", "imgs": ["oficina-heal-4", "oficina-heal-2", "oficina-heal-1", "oficina-heal-3"],
      "text": "Movimos tabiques, instalamos piso flotante, pintamos cielos y muros e instalamos un pasamanos en la escalera. El resultado: espacios mejor aprovechados para atender a más pacientes."},
     {"slug": "ampliacion-quincho-madera-nativa", "title": "Ampliación de quincho en madera nativa", "date": "2023-08",
      "kind": "Quincho", "imgs": ["quincho-ampliacion-1", "quincho-terraza-interior-2", "quincho-terraza-interior-1", "pergola-estructura", "pergola-obra", "quincho-ampliacion-2"],
@@ -150,5 +150,5 @@ COMUNAS = [
     {"slug": "macul", "name": "Macul", "mix": "casas y departamentos", "sectors": ["Quilín", "Exequiel Fernández", "Los Plátanos", "Macul Oriente"], "near": ["nunoa", "penalolen", "la-florida", "providencia"]},
     {"slug": "huechuraba", "name": "Huechuraba", "mix": "casas", "sectors": ["Ciudad Empresarial", "Pedro Fontova", "El Carmen", "Los Libertadores"], "near": ["vitacura", "colina", "lo-barnechea", "providencia"]},
     {"slug": "colina", "name": "Colina y Chicureo", "mix": "casas", "sectors": ["Chicureo", "Piedra Roja", "Ayres de Chicureo", "Santa Elena"], "near": ["lo-barnechea", "huechuraba", "vitacura", "las-condes"]},
-    {"slug": "puente-alto", "name": "Puente Alto", "mix": "casas", "sectors": ["Pirque límite", "Las Vizcachas", "Casas Viejas", "El Peñón"], "near": ["la-florida", "penalolen", "macul", "nunoa"]},
+    {"slug": "puente-alto", "name": "Puente Alto", "mix": "casas", "sectors": ["Bajos de Mena", "Las Vizcachas", "Casas Viejas", "El Peñón"], "near": ["la-florida", "penalolen", "macul", "nunoa"]},
 ]
