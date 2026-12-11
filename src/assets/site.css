@@ -245,6 +245,9 @@ p{max-width:68ch}
 .form__pie p{margin:0;font-size:14px;color:var(--acero);max-width:40ch}
 .form__error{grid-column:1/-1;color:var(--rojo-osc);font-weight:600;margin:0;display:none}
 .form__error.on{display:block}
+.form__ok{grid-column:1/-1;margin:0;display:none;background:#EAF7EF;border-left:4px solid #1FAF55;padding:14px 16px;font-weight:600;color:#145c32}
+.form__ok.on{display:block}
+button[disabled]{opacity:.6;cursor:wait}
 @media (max-width:900px){.cotiza{grid-template-columns:1fr}}
 @media (max-width:560px){.form{grid-template-columns:1fr}}
 

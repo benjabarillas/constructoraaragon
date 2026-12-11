@@ -92,6 +92,72 @@
     if (window.ScrollTrigger) ScrollTrigger.refresh();
   });
 
+  /* ---------- Formulario: copia por correo (FormSubmit) + WhatsApp ---------- */
+  document.querySelectorAll('form[data-wa]').forEach(function (f) {
+    var err = f.querySelector('.form__error');
+    var ok = f.querySelector('.form__ok');
+    f.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var d = new FormData(f);
+      if (d.get('_honey')) return;
+      var nombre = (d.get('nombre') || '').trim();
+      var tel = (d.get('telefono') || '').trim();
+      var correo = (d.get('correo') || '').trim();
+      if (!nombre || (!tel && !correo)) {
+        if (err) { err.textContent = 'Escribe tu nombre y un teléfono o correo para poder responderte.'; err.classList.add('on'); }
+        return;
+      }
+      if (err) err.classList.remove('on');
+      var datos = { 'Nombre': nombre, 'Empresa': d.get('empresa'), 'Tipo de proyecto': d.getAll('tipo').join(', '), 'Comuna': d.get('comuna'), 'Teléfono': tel, 'Correo': correo, 'Mensaje': d.get('mensaje'), 'Página': location.href };
+      var lineas = ['Hola Constructora Aragón, quiero solicitar una cotización.', ''];
+      Object.keys(datos).forEach(function (k) { if (k !== 'Página' && datos[k] && String(datos[k]).trim()) lineas.push(k + ': ' + String(datos[k]).trim()); });
+      var porWA = !(e.submitter && e.submitter.dataset.via === 'correo');
+      // WhatsApp se abre primero (dentro del clic) para que el navegador no lo bloquee
+      if (porWA) window.open('https://wa.me/' + f.dataset.wa + '?text=' + encodeURIComponent(lineas.join('\n')), '_blank', 'noopener');
+      // Copia automática al correo de la empresa
+      var payload = { _subject: 'Nueva solicitud de cotización: ' + nombre + (datos['Comuna'] ? ' (' + datos['Comuna'] + ')' : ''), _template: 'table', _captcha: 'false' };
+      Object.keys(datos).forEach(function (k) { if (datos[k]) payload[k] = String(datos[k]); });
+      if (correo) payload._replyto = correo;
+      var btns = f.querySelectorAll('button[type=submit]');
+      btns.forEach(function (b) { b.disabled = true; });
+      fetch('https://formsubmit.co/ajax/' + f.dataset.mail, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify(payload) })
+        .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+        .then(function () {
+          if (ok) { ok.textContent = porWA ? 'Listo. También enviamos una copia de tu solicitud a nuestro correo.' : 'Listo, recibimos tu solicitud. Te contactaremos pronto.'; ok.classList.add('on'); }
+          if (!porWA) f.reset();
+        })
+        .catch(function () {
+          if (!porWA && err) { err.innerHTML = 'No pudimos enviar el formulario. Escríbenos por WhatsApp al +56 9 8411 8639 o a ' + f.dataset.mail + '.'; err.classList.add('on'); }
+        })
+        .finally(function () { btns.forEach(function (b) { b.disabled = false; }); });
+    });
+  });
+
+  /* ---------- Servicios por comuna (pestañas) ---------- */
+  document.querySelectorAll('.matriz').forEach(function (m) {
+    var tabs = m.querySelectorAll('[role=tab]');
+    tabs.forEach(function (t, i) {
+      t.addEventListener('click', function () {
+        tabs.forEach(function (x) { var on = x === t; x.setAttribute('aria-selected', on); document.getElementById(x.getAttribute('aria-controls')).hidden = !on; });
+        if (window.ScrollTrigger) ScrollTrigger.refresh();
+      });
+      t.addEventListener('keydown', function (e) {
+        var n = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? -1 : 0;
+        if (n) { e.preventDefault(); var k = (i + n + tabs.length) % tabs.length; tabs[k].focus(); tabs[k].click(); }
+      });
+    });
+  });
+
+  /* ---------- Filtros de proyectos ---------- */
+  var filtros = document.querySelector('.filtros');
+  if (filtros) filtros.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    filtros.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+    var k = b.dataset.kind;
+    document.querySelectorAll('.grid-p .pcard').forEach(function (c) { c.hidden = !(k === 'todos' || c.dataset.kind === k); });
+    if (window.ScrollTrigger) ScrollTrigger.refresh();
+  });
+
   /* ---------- Formulario: arma el mensaje y lo abre en WhatsApp ---------- */
   document.querySelectorAll('form[data-wa]').forEach(function (f) {
     f.addEventListener('submit', function (e) {

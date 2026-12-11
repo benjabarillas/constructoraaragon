@@ -189,11 +189,13 @@ def form_html(pre_tipo=None, pre_comuna=None):
   <fieldset class="campo campo--full" style="border:0;padding:0;margin:0"><legend style="font-weight:600;font-size:15px;margin-bottom:8px">Tipo de proyecto</legend><div class="tipos">{tipos}</div></fieldset>
   <div class="campo campo--full"><label for="f-comuna">Comuna de la obra</label><select id="f-comuna" name="comuna">{coms}</select></div>
   <div class="campo campo--full"><label for="f-msg">Cuéntanos tu proyecto</label><textarea id="f-msg" name="mensaje" placeholder="Qué quieres hacer, medidas aproximadas, plazos…"></textarea></div>
+  <input type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
   <p class="form__error" role="alert"></p>
+  <p class="form__ok" role="status"></p>
   <div class="form__pie">
     <button class="btn btn--rojo" type="submit" data-via="wa">{ICON_WA}<span>Enviar por WhatsApp</span></button>
-    <button class="btn btn--linea" type="submit" data-via="correo"><span>Enviar por correo</span></button>
-    <p>Tu solicitud se abre lista para enviar. Si puedes, adjunta fotos del lugar en el chat.</p>
+    <button class="btn btn--linea" type="submit" data-via="correo"><span>Enviar solicitud</span></button>
+    <p>Con WhatsApp se abre el chat con tu solicitud lista; si puedes, adjunta fotos del lugar. Con "Enviar solicitud" nos llega directo y te contactamos.</p>
   </div>
 </form>'''
 
