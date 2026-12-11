@@ -124,9 +124,17 @@
       // WhatsApp se abre primero (dentro del clic) para que el navegador no lo bloquee
       if (porWA) window.open('https://wa.me/' + f.dataset.wa + '?text=' + encodeURIComponent(lineas.join('\n')), '_blank', 'noopener');
       // Copia automática al correo de la empresa
-      var payload = { _subject: 'Nueva solicitud de cotización: ' + nombre + (datos['Comuna'] ? ' (' + datos['Comuna'] + ')' : ''), _template: 'table', _captcha: 'false' };
-      Object.keys(datos).forEach(function (k) { if (datos[k]) payload[k] = String(datos[k]); });
-      if (correo) payload._replyto = correo;
+      var payload = { _subject: '🏗️ Nueva cotización: ' + nombre + (datos['Comuna'] ? ' – ' + datos['Comuna'] : '') + (datos['Tipo de proyecto'] ? ' – ' + datos['Tipo de proyecto'] : ''), _template: 'table', _captcha: 'false' };
+      Object.keys(datos).forEach(function (k) { if (datos[k] && String(datos[k]).trim()) payload[k] = String(datos[k]).trim(); });
+      var dig = tel.replace(/\D/g, '');
+      if (dig.length === 9 && dig.charAt(0) === '9') dig = '56' + dig;
+      if (dig.length >= 11) payload['Responder por WhatsApp'] = 'https://wa.me/' + dig + '?text=' + encodeURIComponent('Hola ' + nombre + ', te escribimos de Constructora Aragón por tu solicitud de cotización.');
+      payload['Enviado por'] = porWA ? 'Botón WhatsApp (el cliente abrió el chat)' : 'Botón correo';
+      if (correo) {
+        payload._replyto = correo;
+        payload.email = correo;
+        payload._autoresponse = 'Hola ' + nombre + ', recibimos tu solicitud de cotización en Constructora Aragón. Te contactaremos a la brevedad. Si quieres adelantar, escríbenos por WhatsApp al +56 9 8411 8639 y envíanos fotos del lugar. — Constructora Aragón · constructoraaragon.cl';
+      }
       var btns = f.querySelectorAll('button[type=submit]');
       btns.forEach(function (b) { b.disabled = true; });
       fetch('https://formsubmit.co/ajax/' + (f.dataset.fs || f.dataset.mail), { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify(payload) })
