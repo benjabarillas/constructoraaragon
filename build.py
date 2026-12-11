@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Genera el sitio estático de constructoraaragon.cl en ./docs (lo publica GitHub Pages).
 Uso: python3 build.py"""
-import json, os, shutil, html
+import json, os, shutil, html, hashlib
 from datetime import date
 from urllib.parse import quote
 from data import SITE, PROJECTS, SERVICES, COMUNAS
@@ -109,6 +109,9 @@ def migas(items):
         out.append(f'<a href="{u}">{e(n)}</a>' if i < len(items) - 1 else f'<span aria-current="page">{e(n)}</span>')
     return '<nav class="migas" aria-label="Ruta">' + '<span aria-hidden="true">/</span>'.join(out) + '</nav>'
 
+def _v(rel):
+    return hashlib.md5(open(os.path.join(SRC, "assets", rel), "rb").read()).hexdigest()[:8]
+
 def page(path, title, desc, body, og_img="default", ld=None, claro=True, preload=""):
     preload = f'<link rel="preload" as="image" href="/img/{preload}.webp" fetchpriority="high">' if preload else ""
     lds = "".join(f'<script type="application/ld+json">{json.dumps(x, ensure_ascii=False)}</script>' for x in (ld or []))
@@ -132,7 +135,7 @@ def page(path, title, desc, body, og_img="default", ld=None, claro=True, preload
 <meta name="theme-color" content="#111111">
 <link rel="icon" href="/assets/logo.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">{preload}
 <link rel="preload" href="/assets/fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/site.css?v={_v("site.css")}">
 {lds}
 </head>
 <body>
@@ -145,7 +148,7 @@ def page(path, title, desc, body, og_img="default", ld=None, claro=True, preload
 <script src="/assets/vendor/gsap.min.js" defer></script>
 <script src="/assets/vendor/ScrollTrigger.min.js" defer></script>
 <script src="/assets/vendor/lenis.min.js" defer></script>
-<script src="/assets/app.js" defer></script>
+<script src="/assets/app.js?v={_v("app.js")}" defer></script>
 </body>
 </html>'''
     if path.endswith(".html"):
