@@ -194,8 +194,8 @@ def form_html(pre_tipo=None, pre_comuna=None):
   <p class="form__ok" role="status"></p>
   <div class="form__pie">
     <button class="btn btn--rojo" type="submit" data-via="wa">{ICON_WA}<span>Enviar por WhatsApp</span></button>
-    <button class="btn btn--linea" type="submit" data-via="correo"><span>Enviar solicitud</span></button>
-    <p>Con WhatsApp se abre el chat con tu solicitud lista; si puedes, adjunta fotos del lugar. Con "Enviar solicitud" nos llega directo y te contactamos.</p>
+    <button class="btn btn--linea" type="submit" data-via="correo"><span>Enviar por correo</span></button>
+    <p>Con WhatsApp se abre el chat con tu solicitud lista; si puedes, adjunta fotos del lugar. Con "Enviar por correo" la solicitud nos llega al instante, sin abrir nada.</p>
   </div>
 </form>'''
 
@@ -232,7 +232,7 @@ def proceso():
 
 # ---------------------------------------------------------------- Portada
 HOME_FAQ = [
-    ("¿En qué comunas trabajan?", "Tenemos oficina en Las Condes y ejecutamos obras en distintas comunas de Santiago, como Vitacura, Lo Barnechea, Providencia, Ñuñoa, La Reina, Peñalolén, La Florida, Macul, Huechuraba, Colina y Puente Alto."),
+    ("¿En qué comunas trabajan?", "Tenemos oficina en Las Condes y ejecutamos obras en las comunas del Gran Santiago y alrededores: desde Las Condes, Vitacura, Lo Barnechea y Providencia hasta Maipú, La Florida, Puente Alto, San Bernardo, Colina y Chicureo, Lampa y Buin."),
     ("¿Cómo pido una cotización?", "Escríbenos por WhatsApp al +56 9 8411 8639 o completa el formulario de contacto. Si puedes, envía fotos del lugar, medidas aproximadas y la comuna de la obra."),
     ("¿Trabajan con empresas?", "Sí. Además de casas y departamentos, ejecutamos remodelaciones y habilitaciones de oficinas y locales, como la remodelación del segundo piso de Heal Chile."),
     ("¿Qué tipo de obras hacen?", "Ampliaciones, remodelación de cocinas y baños, quinchos, terrazas y pérgolas, pisos y porcelanato, pintura y remodelaciones integrales."),
@@ -400,8 +400,15 @@ def build_combos():
         for ci, c in enumerate(COMUNAS):
             serv_l = s["name"][0].lower() + s["name"][1:]
             sect = c["sectors"]
-            sect_txt = f"Llegamos a sectores como {', '.join(sect[:-1])} y {sect[-1]}."
-            sect_txt2 = f"desde {sect[0]} hasta {sect[-1]}."
+            if len(sect) >= 2:
+                sect_txt = f"Llegamos a sectores como {', '.join(sect[:-1])} y {sect[-1]}."
+                sect_txt2 = f"desde {sect[0]} hasta {sect[-1]}."
+            elif len(sect) == 1:
+                sect_txt = f"Trabajamos en toda la comuna, incluyendo {sect[0]}."
+                sect_txt2 = f"incluyendo {sect[0]}."
+            else:
+                sect_txt = f"Coordinamos la obra desde nuestra oficina en Las Condes."
+                sect_txt2 = "en toda la comuna."
             intro = INTRO_VARIANTS[(si + ci) % 3].format(com=c["name"], serv_l=serv_l, mix=c["mix"], sect_txt=sect_txt, sect_txt2=sect_txt2)
             projs = [P[x] for x in s["projects"]][:3]
             gal = "".join(pcard(p) for p in projs)
@@ -456,7 +463,7 @@ def build_comunas():
         rows = servpanel([(f"/servicios/{s['slug']}/{c['slug']}/", s['img'], s['name'], s['lead']) for s in SERVICES])
         cerca = "".join(f'<li><a href="/comunas/{n}/">{e(C[n]["name"])}</a></li>' for n in c["near"] if n in C)
         crumbs = [("Inicio", "/"), ("Comunas", "/comunas/"), (c["name"], f"/comunas/{c['slug']}/")]
-        body = phero(crumbs, f"Constructora en|{c['name']}", f"Remodelaciones, ampliaciones, quinchos, terrazas, pisos y pintura para {c['mix']} en {c['name']}, incluyendo sectores como {', '.join(c['sectors'][:3])}.", "terraza-ampliacion-1") + f'''
+        body = phero(crumbs, f"Constructora en|{c['name']}", f"Remodelaciones, ampliaciones, quinchos, terrazas, pisos y pintura para {c['mix']} en {c['name']}" + (f", incluyendo sectores como {', '.join(c['sectors'][:3])}." if c['sectors'] else "."), "terraza-ampliacion-1") + f'''
 <section class="sec"><div class="wrap"><div class="sec__cab">{rise("Servicios en|" + c["name"])}<p class="lead" data-fade>Elige el tipo de obra para ver el detalle en tu comuna.</p></div>{rows}</div></section>
 <section class="sec sec--negro"><div class="wrap"><div class="sec__cab">{rise("Obras de|referencia")}<p class="lead" data-fade style="color:rgba(255,255,255,.8)">Trabajos reales ejecutados por Constructora Aragón en Santiago.</p></div><div class="grid-p">{"".join(pcard(P[x]) for x in ["ampliacion-terraza-casa","quincho-carbon-y-gas","remodelacion-total-de-cocina","ampliacion-quincho-madera-nativa","enchape-de-ladrillo-departamento","pintura-de-piscina"])}</div></div></section>
 <section class="sec sec--gris"><div class="wrap"><h3 style="margin:0 0 20px">Comunas cercanas</h3><ul class="enlaces">{cerca}</ul></div></section>'''

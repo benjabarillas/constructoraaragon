@@ -5,6 +5,15 @@
   var root = document.documentElement;
   if (!reduce && hasGsap) root.classList.add('js-anim');
 
+  /* ---------- Correo: Gmail web en computador, app de correo en celular ---------- */
+  if (!/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+    document.querySelectorAll('a[href^="mailto:"]').forEach(function (a) {
+      var to = a.getAttribute('href').replace('mailto:', '').split('?')[0];
+      a.href = 'https://mail.google.com/mail/?view=cm&fs=1&to=' + encodeURIComponent(to) + '&su=' + encodeURIComponent('Cotización Constructora Aragón');
+      a.target = '_blank'; a.rel = 'noopener';
+    });
+  }
+
   /* ---------- Menú móvil ---------- */
   var mb = document.querySelector('.menu-btn');
   if (mb) mb.addEventListener('click', function () {

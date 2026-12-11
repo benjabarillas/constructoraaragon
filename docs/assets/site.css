@@ -393,14 +393,13 @@ button[disabled]{opacity:.6;cursor:wait}
 }
 
 /* Servicios por comuna */
-.matriz{display:grid;grid-template-columns:minmax(200px,.32fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:start}
-.matriz__tabs{display:flex;flex-direction:column;border-top:2px solid var(--negro);position:sticky;top:110px}
-.matriz__tabs button{font:600 17px var(--f);text-align:left;padding:13px 0;background:none;border:0;border-bottom:1px solid var(--linea);cursor:pointer;color:var(--acero);display:flex;justify-content:space-between;align-items:center;transition:color .2s,padding .3s var(--ease)}
-.matriz__tabs button::after{content:"";width:8px;height:8px;background:var(--rojo);opacity:0;transition:opacity .2s}
-.matriz__tabs button:hover{color:var(--negro)}
-.matriz__tabs button[aria-selected="true"]{color:var(--negro);padding-left:10px}
-.matriz__tabs button[aria-selected="true"]::after{opacity:1}
-.matriz__panel ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.matriz{display:grid;grid-template-columns:1fr;gap:28px}
+.matriz__tabs{display:flex;flex-wrap:wrap;gap:8px}
+.matriz__tabs button{font:600 15px var(--f);padding:10px 14px;background:#fff;border:1.5px solid #D2CFCA;cursor:pointer;color:var(--negro);transition:background .2s,color .2s,border-color .2s}
+.matriz__tabs button:hover{border-color:var(--negro)}
+.matriz__tabs button[aria-selected="true"]{background:var(--negro);color:#fff;border-color:var(--negro)}
+.matriz__panel ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media (max-width:1100px){.matriz__panel ul{grid-template-columns:1fr 1fr}}
 .matriz__panel a{display:grid;grid-template-columns:72px 1fr;gap:16px;align-items:center;background:#fff;padding:10px;text-decoration:none;transition:box-shadow .3s,transform .3s var(--ease)}
 .matriz__panel a:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(17,17,17,.1)}
 .matriz__panel a span{font-weight:700;font-size:16px;line-height:1.25}
@@ -412,7 +411,7 @@ a.matriz__mas:hover{transform:none;box-shadow:none;color:var(--rojo)}
 @keyframes aparece{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @media (max-width:900px){
   .matriz{grid-template-columns:1fr}
-  .matriz__tabs{position:static;flex-direction:row;overflow-x:auto;gap:8px;border:0;padding-bottom:6px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .matriz__tabs{position:static;flex-direction:row;flex-wrap:nowrap;overflow-x:auto;gap:8px;border:0;padding-bottom:6px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
   .matriz__tabs button{flex:none;border:1.5px solid #BDBAB5;padding:10px 14px;font-size:15px;color:var(--negro)}
   .matriz__tabs button::after{display:none}
   .matriz__tabs button[aria-selected="true"]{background:var(--negro);color:#fff;border-color:var(--negro);padding-left:14px}
