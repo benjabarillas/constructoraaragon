@@ -1,0 +1,167 @@
+/* Constructora Aragón — interacción y movimiento */
+(function () {
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var hasGsap = typeof window.gsap !== 'undefined';
+  var root = document.documentElement;
+  if (!reduce && hasGsap) root.classList.add('js-anim');
+
+  /* ---------- Menú móvil ---------- */
+  var mb = document.querySelector('.menu-btn');
+  if (mb) mb.addEventListener('click', function () {
+    var open = document.body.classList.toggle('menu-abierto');
+    mb.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+  document.querySelectorAll('.hdr nav a').forEach(function (a) {
+    a.addEventListener('click', function () { document.body.classList.remove('menu-abierto'); });
+  });
+
+  /* ---------- Header: claro sobre hero, sólido al bajar, se oculta al bajar ---------- */
+  var hdr = document.querySelector('.hdr');
+  var lastY = 0;
+  function onScroll() {
+    var y = window.scrollY || 0;
+    if (hdr) {
+      hdr.classList.toggle('hdr--solido', y > 80);
+      hdr.classList.toggle('hdr--oculto', y > 400 && y > lastY && !document.body.classList.contains('menu-abierto'));
+    }
+    lastY = y;
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  /* ---------- Antes / después ---------- */
+  document.querySelectorAll('.ad').forEach(function (el) {
+    var btn = el.querySelector('.ad__tirador');
+    function set(p) { p = Math.max(2, Math.min(98, p)); el.style.setProperty('--pos', p + '%'); if (btn) btn.setAttribute('aria-valuenow', Math.round(p)); }
+    function fromEvent(e) { var r = el.getBoundingClientRect(); var x = (e.touches ? e.touches[0].clientX : e.clientX) - r.left; set(x / r.width * 100); }
+    var drag = false;
+    el.addEventListener('pointerdown', function (e) { drag = true; el.setPointerCapture(e.pointerId); fromEvent(e); });
+    el.addEventListener('pointermove', function (e) { if (drag) fromEvent(e); });
+    el.addEventListener('pointerup', function () { drag = false; });
+    el.addEventListener('pointercancel', function () { drag = false; });
+    if (btn) btn.addEventListener('keydown', function (e) {
+      var v = parseFloat(getComputedStyle(el).getPropertyValue('--pos')) || 50;
+      if (e.key === 'ArrowLeft') { set(v - 5); e.preventDefault(); }
+      if (e.key === 'ArrowRight') { set(v + 5); e.preventDefault(); }
+    });
+    set(50);
+    if (!reduce && hasGsap && window.ScrollTrigger) {
+      var o = { p: 82 };
+      gsap.to(o, { p: 38, duration: 1.6, ease: 'power3.inOut', onUpdate: function () { set(o.p); },
+        scrollTrigger: { trigger: el, start: 'top 70%', once: true } });
+    }
+  });
+
+  /* ---------- Imagen que sigue al cursor en la lista de servicios ---------- */
+  var seg = document.querySelector('.seguidor');
+  if (seg && window.matchMedia('(hover:hover) and (min-width:861px)').matches) {
+    var img = seg.querySelector('img');
+    var tx = 0, ty = 0, cx = 0, cy = 0;
+    document.querySelectorAll('.servlist a').forEach(function (a) {
+      a.addEventListener('mouseenter', function () { img.src = a.dataset.img; seg.classList.add('on'); });
+      a.addEventListener('mouseleave', function () { seg.classList.remove('on'); });
+    });
+    window.addEventListener('mousemove', function (e) { tx = e.clientX + 170; ty = e.clientY; });
+    (function loop() { cx += (tx - cx) * .14; cy += (ty - cy) * .14; seg.style.left = cx + 'px'; seg.style.top = cy + 'px'; requestAnimationFrame(loop); })();
+  }
+
+  /* ---------- Filtros de proyectos ---------- */
+  var filtros = document.querySelector('.filtros');
+  if (filtros) filtros.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    filtros.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+    var k = b.dataset.kind;
+    document.querySelectorAll('.grid-p .pcard').forEach(function (c) { c.hidden = !(k === 'todos' || c.dataset.kind === k); });
+    if (window.ScrollTrigger) ScrollTrigger.refresh();
+  });
+
+  /* ---------- Formulario: arma el mensaje y lo abre en WhatsApp ---------- */
+  document.querySelectorAll('form[data-wa]').forEach(function (f) {
+    f.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var err = f.querySelector('.form__error');
+      var d = new FormData(f);
+      var nombre = (d.get('nombre') || '').trim();
+      var tel = (d.get('telefono') || '').trim();
+      var correo = (d.get('correo') || '').trim();
+      if (!nombre || (!tel && !correo)) {
+        if (err) { err.textContent = 'Escribe tu nombre y un teléfono o correo para poder responderte.'; err.classList.add('on'); }
+        return;
+      }
+      if (err) err.classList.remove('on');
+      var lineas = ['Hola Constructora Aragón, quiero solicitar una cotización.', ''];
+      var campos = [['Nombre', nombre], ['Empresa', d.get('empresa')], ['Tipo de proyecto', d.getAll('tipo').join(', ')], ['Comuna', d.get('comuna')], ['Teléfono', tel], ['Correo', correo], ['Mensaje', d.get('mensaje')]];
+      campos.forEach(function (c) { if (c[1] && String(c[1]).trim()) lineas.push(c[0] + ': ' + String(c[1]).trim()); });
+      var txt = encodeURIComponent(lineas.join('\n'));
+      if (e.submitter && e.submitter.dataset.via === 'correo') {
+        window.location.href = 'mailto:' + f.dataset.mail + '?subject=' + encodeURIComponent('Solicitud de cotización — ' + nombre) + '&body=' + txt;
+      } else {
+        window.open('https://wa.me/' + f.dataset.wa + '?text=' + txt, '_blank', 'noopener');
+      }
+    });
+  });
+
+  if (reduce || !hasGsap) return;
+
+  /* ---------- Scroll suave ---------- */
+  gsap.registerPlugin(ScrollTrigger);
+  if (window.Lenis) {
+    var lenis = new Lenis({ duration: 1.15, smoothWheel: true });
+    lenis.on('scroll', ScrollTrigger.update);
+    gsap.ticker.add(function (t) { lenis.raf(t * 1000); });
+    gsap.ticker.lagSmoothing(0);
+    document.querySelectorAll('a[href^="#"]').forEach(function (a) {
+      a.addEventListener('click', function (e) { var t = document.querySelector(a.getAttribute('href')); if (t) { e.preventDefault(); lenis.scrollTo(t, { offset: -70 }); } });
+    });
+  }
+
+  /* ---------- Entrada del hero ---------- */
+  var tl = gsap.timeline({ defaults: { ease: 'expo.out' } });
+  var tiles = gsap.utils.toArray('.hero__tile');
+  if (tiles.length) {
+    tl.to(tiles, { clipPath: 'inset(0% 0 0 0)', duration: 1.5, stagger: .12, ease: 'expo.inOut' })
+      .to('.hero__tile img', { scale: 1, duration: 2.4, stagger: .12 }, '<');
+    tiles.forEach(function (t) {
+      gsap.to(t.querySelector('img'), { yPercent: 12, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
+    });
+  }
+  var heroRise = gsap.utils.toArray('.hero [data-rise]>span, .phero [data-rise]>span');
+  if (heroRise.length) tl.to(heroRise, { y: 0, duration: 1.2, stagger: .09 }, tiles.length ? '-=1.0' : 0);
+  var heroFade = gsap.utils.toArray('.hero [data-fade], .phero [data-fade]');
+  if (heroFade.length) tl.to(heroFade, { opacity: 1, y: 0, duration: 1, stagger: .08 }, '-=.8');
+  var heroCota = gsap.utils.toArray('.hero .cota__linea i, .phero .cota__linea i');
+  if (heroCota.length) tl.to(heroCota, { scaleX: 1, duration: 1.3, ease: 'power3.inOut' }, '-=.9');
+
+  /* ---------- Revelados al hacer scroll ---------- */
+  gsap.utils.toArray('[data-rise]').forEach(function (el) {
+    if (el.closest('.hero, .phero')) return;
+    gsap.to(el.querySelectorAll(':scope>span'), { y: 0, duration: 1.1, ease: 'expo.out', stagger: .08, scrollTrigger: { trigger: el, start: 'top 88%' } });
+  });
+  gsap.utils.toArray('[data-fade]').forEach(function (el) {
+    if (el.closest('.hero, .phero')) return;
+    gsap.to(el, { opacity: 1, y: 0, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 90%' } });
+  });
+  gsap.utils.toArray('.cota__linea i').forEach(function (el) {
+    if (el.closest('.hero, .phero')) return;
+    gsap.to(el, { scaleX: 1, duration: 1.4, ease: 'power3.inOut', scrollTrigger: { trigger: el, start: 'top 92%' } });
+  });
+  gsap.utils.toArray('[data-parallax]').forEach(function (el) {
+    gsap.fromTo(el, { yPercent: -7 }, { yPercent: 7, ease: 'none', scrollTrigger: { trigger: el.parentElement, start: 'top bottom', end: 'bottom top', scrub: true } });
+  });
+  gsap.utils.toArray('.servlist li').forEach(function (li, i) {
+    gsap.from(li, { opacity: 0, y: 30, duration: .9, ease: 'power3.out', delay: (i % 4) * .05, scrollTrigger: { trigger: li, start: 'top 94%' } });
+  });
+
+  /* ---------- Proyectos destacados en recorrido horizontal ---------- */
+  var mm = gsap.matchMedia();
+  mm.add('(min-width: 901px)', function () {
+    var h = document.querySelector('.horiz');
+    if (!h) return;
+    var pista = h.querySelector('.horiz__pista');
+    var dist = function () { return pista.scrollWidth - window.innerWidth; };
+    gsap.to(pista, { x: function () { return -dist(); }, ease: 'none',
+      scrollTrigger: { trigger: h, start: 'top top', end: function () { return '+=' + dist(); }, pin: true, scrub: 1, invalidateOnRefresh: true } });
+  });
+
+  window.addEventListener('load', function () { ScrollTrigger.refresh(); });
+})();
