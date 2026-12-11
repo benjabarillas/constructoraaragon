@@ -142,58 +142,6 @@
     });
   });
 
-  /* ---------- Servicios por comuna (pestañas) ---------- */
-  document.querySelectorAll('.matriz').forEach(function (m) {
-    var tabs = m.querySelectorAll('[role=tab]');
-    tabs.forEach(function (t, i) {
-      t.addEventListener('click', function () {
-        tabs.forEach(function (x) { var on = x === t; x.setAttribute('aria-selected', on); document.getElementById(x.getAttribute('aria-controls')).hidden = !on; });
-        if (window.ScrollTrigger) ScrollTrigger.refresh();
-      });
-      t.addEventListener('keydown', function (e) {
-        var n = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? -1 : 0;
-        if (n) { e.preventDefault(); var k = (i + n + tabs.length) % tabs.length; tabs[k].focus(); tabs[k].click(); }
-      });
-    });
-  });
-
-  /* ---------- Filtros de proyectos ---------- */
-  var filtros = document.querySelector('.filtros');
-  if (filtros) filtros.addEventListener('click', function (e) {
-    var b = e.target.closest('button'); if (!b) return;
-    filtros.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
-    var k = b.dataset.kind;
-    document.querySelectorAll('.grid-p .pcard').forEach(function (c) { c.hidden = !(k === 'todos' || c.dataset.kind === k); });
-    if (window.ScrollTrigger) ScrollTrigger.refresh();
-  });
-
-  /* ---------- Formulario: arma el mensaje y lo abre en WhatsApp ---------- */
-  document.querySelectorAll('form[data-wa]').forEach(function (f) {
-    f.addEventListener('submit', function (e) {
-      e.preventDefault();
-      var err = f.querySelector('.form__error');
-      var d = new FormData(f);
-      var nombre = (d.get('nombre') || '').trim();
-      var tel = (d.get('telefono') || '').trim();
-      var correo = (d.get('correo') || '').trim();
-      if (!nombre || (!tel && !correo)) {
-        if (err) { err.textContent = 'Escribe tu nombre y un teléfono o correo para poder responderte.'; err.classList.add('on'); }
-        return;
-      }
-      if (err) err.classList.remove('on');
-      var lineas = ['Hola Constructora Aragón, quiero solicitar una cotización.', ''];
-      var campos = [['Nombre', nombre], ['Empresa', d.get('empresa')], ['Tipo de proyecto', d.getAll('tipo').join(', ')], ['Comuna', d.get('comuna')], ['Teléfono', tel], ['Correo', correo], ['Mensaje', d.get('mensaje')]];
-      campos.forEach(function (c) { if (c[1] && String(c[1]).trim()) lineas.push(c[0] + ': ' + String(c[1]).trim()); });
-      var txt = encodeURIComponent(lineas.join('\n'));
-      if (e.submitter && e.submitter.dataset.via === 'correo') {
-        window.location.href = 'mailto:' + f.dataset.mail + '?subject=' + encodeURIComponent('Solicitud de cotización — ' + nombre) + '&body=' + txt;
-      } else {
-        window.open('https://wa.me/' + f.dataset.wa + '?text=' + txt, '_blank', 'noopener');
-      }
-    });
-  });
-
-  if (reduce || !hasGsap) return;
 
   /* ---------- Scroll suave ---------- */
   gsap.registerPlugin(ScrollTrigger);
