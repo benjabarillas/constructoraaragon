@@ -52,18 +52,35 @@
     }
   });
 
-  /* ---------- Imagen que sigue al cursor en la lista de servicios ---------- */
-  var seg = document.querySelector('.seguidor');
-  if (seg && window.matchMedia('(hover:hover) and (min-width:861px)').matches) {
-    var img = seg.querySelector('img');
-    var tx = 0, ty = 0, cx = 0, cy = 0;
-    document.querySelectorAll('.servlist a').forEach(function (a) {
-      a.addEventListener('mouseenter', function () { img.src = a.dataset.img; seg.classList.add('on'); });
-      a.addEventListener('mouseleave', function () { seg.classList.remove('on'); });
+  /* ---------- Servicios: vista previa fija ---------- */
+  document.querySelectorAll('.servpanel').forEach(function (p) {
+    var imgs = p.querySelectorAll('.servprev img');
+    var links = p.querySelectorAll('.servlist a');
+    function act(i) {
+      imgs.forEach(function (im, k) { im.classList.toggle('on', k === i); });
+      links.forEach(function (a, k) { a.classList.toggle('on', k === i); });
+    }
+    links.forEach(function (a, i) {
+      a.addEventListener('mouseenter', function () { act(i); });
+      a.addEventListener('focus', function () { act(i); });
     });
-    window.addEventListener('mousemove', function (e) { tx = e.clientX + 170; ty = e.clientY; });
-    (function loop() { cx += (tx - cx) * .14; cy += (ty - cy) * .14; seg.style.left = cx + 'px'; seg.style.top = cy + 'px'; requestAnimationFrame(loop); })();
-  }
+    if (links.length) links[0].classList.add('on');
+  });
+
+  /* ---------- Servicios por comuna (pestañas) ---------- */
+  document.querySelectorAll('.matriz').forEach(function (m) {
+    var tabs = m.querySelectorAll('[role=tab]');
+    tabs.forEach(function (t, i) {
+      t.addEventListener('click', function () {
+        tabs.forEach(function (x) { var on = x === t; x.setAttribute('aria-selected', on); document.getElementById(x.getAttribute('aria-controls')).hidden = !on; });
+        if (window.ScrollTrigger) ScrollTrigger.refresh();
+      });
+      t.addEventListener('keydown', function (e) {
+        var n = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? -1 : 0;
+        if (n) { e.preventDefault(); var k = (i + n + tabs.length) % tabs.length; tabs[k].focus(); tabs[k].click(); }
+      });
+    });
+  });
 
   /* ---------- Filtros de proyectos ---------- */
   var filtros = document.querySelector('.filtros');
@@ -127,7 +144,7 @@
   }
   var heroRise = gsap.utils.toArray('.hero [data-rise]>span, .phero [data-rise]>span');
   if (heroRise.length) tl.to(heroRise, { y: 0, duration: 1.2, stagger: .09 }, tiles.length ? '-=1.0' : 0);
-  var heroFade = gsap.utils.toArray('.hero [data-fade], .phero [data-fade]');
+  var heroFade = gsap.utils.toArray('.hero [data-fade], .phero [data-fade], .banda [data-fade]');
   if (heroFade.length) tl.to(heroFade, { opacity: 1, y: 0, duration: 1, stagger: .08 }, '-=.8');
   var heroCota = gsap.utils.toArray('.hero .cota__linea i, .phero .cota__linea i');
   if (heroCota.length) tl.to(heroCota, { scaleX: 1, duration: 1.3, ease: 'power3.inOut' }, '-=.9');
@@ -152,6 +169,12 @@
     var st = { trigger: el.parentElement, start: 'top 78%' };
     gsap.to(el, { clipPath: 'inset(0 0 0% 0)', duration: 1.4, ease: 'expo.inOut', delay: i % 2 * .18, scrollTrigger: st });
     gsap.to(el.querySelector('img'), { scale: 1, duration: 2, ease: 'expo.out', delay: i % 2 * .18, scrollTrigger: st });
+  });
+  gsap.utils.toArray('.pasos__linea i').forEach(function (el) {
+    gsap.to(el, { scaleX: 1, duration: 1.8, ease: 'power3.inOut', scrollTrigger: { trigger: el, start: 'top 85%' } });
+  });
+  gsap.utils.toArray('.mos').forEach(function (el, i) {
+    gsap.from(el, { opacity: 0, y: 50, duration: 1.1, ease: 'expo.out', delay: (i % 4) * .07, scrollTrigger: { trigger: el, start: 'top 95%' } });
   });
   gsap.utils.toArray('.servlist li').forEach(function (li, i) {
     gsap.from(li, { opacity: 0, y: 30, duration: .9, ease: 'power3.out', delay: (i % 4) * .05, scrollTrigger: { trigger: li, start: 'top 94%' } });

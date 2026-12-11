@@ -191,12 +191,42 @@ def form_html(pre_tipo=None, pre_comuna=None):
   </div>
 </form>'''
 
+
+ICONS = {
+ "wa": ICON_WA,
+ "plan": '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="17" rx="1"/><path d="M3 9h18M8 2v4M16 2v4M7 13h4M7 17h7"/></svg>',
+ "obra": '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 21h18M5 21V10l7-6 7 6v11M9 21v-6h6v6"/></svg>',
+}
+
+def servpanel(items):
+    """items: (href, img, name, lead). Lista con vista previa fija al lado (sin imagen que siga al cursor)."""
+    lis = "".join(f'''<li><a href="{h}" data-i="{i}">{img(im, n, 'mini')}<span class="servlist__txt"><h3>{e(n)}</h3><p>{e(l)}</p></span><span class="flecha">{ICON_FLECHA}</span></a></li>''' for i, (h, im, n, l) in enumerate(items))
+    prev = "".join(f'<img src="/img/{im}.webp" alt="" loading="lazy" decoding="async"{" class=\"on\"" if i == 0 else ""}>' for i, (h, im, n, l) in enumerate(items))
+    return f'<div class="servpanel"><ul class="servlist">{lis}</ul><div class="servprev" aria-hidden="true">{prev}</div></div>'
+
+def banda():
+    its = [("wa", "Cotización por WhatsApp", "Respuesta directa con quien ejecuta la obra"),
+           ("plan", "Obras planificadas por etapas", "Partidas, materiales y plazos definidos desde el inicio"),
+           ("obra", "Oficina en Las Condes", "Obras en distintas comunas de Santiago")]
+    return '<section class="banda"><div class="wrap banda__in">' + "".join(f'<div class="banda__it" data-fade><span class="banda__ico">{ICONS[k]}</span><span><b>{t}</b><small>{s}</small></span></div>' for k, t, s in its) + '</div></section>'
+
+def proceso():
+    pasos = [("Conversemos", "Escríbenos por WhatsApp o con el formulario. Si puedes, envía fotos del lugar y una idea de lo que necesitas."),
+             ("Evaluación", "Revisamos el proyecto contigo y, si se necesita, coordinamos una visita para medir y definir el alcance."),
+             ("Cotización detallada", "Te enviamos las partidas, materiales, plazo y condiciones de pago antes de empezar."),
+             ("Ejecución y entrega", "Planificamos la obra por etapas y te mantenemos informado hasta la entrega.")]
+    ps = "".join(f'<li class="paso" data-fade><span class="paso__n">{i+1:02d}</span><h3>{e(t)}</h3><p>{e(d)}</p></li>' for i, (t, d) in enumerate(pasos))
+    return f'''<section class="sec"><div class="wrap">
+  <div class="sec__cab">{rise("Cómo|trabajamos")}<p class="lead" data-fade>Un proceso claro, desde el primer mensaje hasta la entrega de la obra.</p></div>
+  <div class="pasos__linea" aria-hidden="true"><i></i></div>
+  <ol class="pasos">{ps}</ol>
+</div></section>'''
+
 # ---------------------------------------------------------------- Portada
 def build_home():
     tiles = ["terraza-ampliacion-1", "quincho-carbon-gas-1", "cocina-isla-2", "quincho-terraza-interior-2", "enchape-ladrillo-1"]
     mosaico = f'<div class="hero__tile">{img("terraza-ampliacion-1", "", lazy=False)}</div>' 
-    servlist = "".join(f'''<li><a href="/servicios/{s['slug']}/" data-img="/img/{s['img']}.webp">
-      {img(s['img'], s['name'], 'mini')}<h3>{e(s['name'])}</h3><p>{e(s['lead'])}</p><span class="flecha">{ICON_FLECHA}</span></a></li>''' for s in SERVICES)
+    servlist = servpanel([(f"/servicios/{s['slug']}/", s['img'], s['name'], s['lead']) for s in SERVICES])
     dest = ["ampliacion-terraza-casa", "quincho-carbon-y-gas", "remodelacion-total-de-cocina", "ampliacion-quincho-madera-nativa", "enchape-de-ladrillo-departamento", "pintura-de-piscina"]
     cards = "".join(pcard(P[s]) for s in dest)
     marquee = "".join(f"<span>{e(s['name'])}</span>" for s in SERVICES)
@@ -207,21 +237,28 @@ def build_home():
     pilares = "".join(f'<div class="pilar" data-fade><span class="pilar__marca"></span><h3>{a}</h3><p>{b}</p></div>' for a, b in pil)
     coms = "".join(f'<li><a href="/comunas/{c["slug"]}/">{e(c["name"])}<span aria-hidden="true">{ICON_FLECHA}</span></a></li>' for c in COMUNAS)
     ad = P["ampliacion-terraza-casa"]
+    gal = [("quincho-ampliacion-1", "ampliacion-quincho-madera-nativa"), ("cocina-isla-2", "remodelacion-total-de-cocina"), ("terraza-ampliacion-3", "ampliacion-terraza-casa"),
+           ("enchape-ladrillo-1", "enchape-de-ladrillo-departamento"), ("quincho-carbon-gas-1", "quincho-carbon-y-gas"), ("piscina-3", "pintura-de-piscina"),
+           ("quincho-terraza-interior-2", "ampliacion-quincho-madera-nativa"), ("piso-vinilico-3", "piso-vinilico-centro-kinesiologico"), ("bano-mueble", "remodelacion-de-bano")]
+    galeria = "".join(f'<a class="mos" href="/proyectos/{p}/">{img(i, P[p]["title"])}<span>{e(P[p]["title"])}</span></a>' for i, p in gal)
+    tabs = "".join(f'<button role="tab" aria-selected="{"true" if k == 0 else "false"}" aria-controls="cm-{c["slug"]}" id="tb-{c["slug"]}">{e(c["name"])}</button>' for k, c in enumerate(COMUNAS))
+    paneles = "".join(f'''<div class="matriz__panel" role="tabpanel" id="cm-{c["slug"]}" aria-labelledby="tb-{c["slug"]}"{"" if k == 0 else " hidden"}>
+      <ul>{"".join(f'<li><a href="/servicios/{s["slug"]}/{c["slug"]}/">{img(s["img"], "", "matriz__img")}<span>{e(s["name"])}<small>en {e(c["name"])}</small></span></a></li>' for s in SERVICES)}</ul>
+      <a class="matriz__mas" href="/comunas/{c["slug"]}/">Todo sobre {e(c["name"])}</a></div>''' for k, c in enumerate(COMUNAS))
     body = f'''
 <section class="hero">
   <div class="hero__mosaico" aria-hidden="true">{mosaico}</div>
   <div class="hero__cont">
+    <p class="hero__eyebrow" data-fade><span aria-hidden="true"></span>Constructora en Las Condes, Santiago</p>
     {rise("Construimos con compromiso.|Ejecutamos con excelencia.", "h1", "display")}
-    <div class="hero__sub">
-      <p data-fade>Construcción, remodelación y ampliación de casas, departamentos y oficinas en Santiago. Planificamos cada obra y la ejecutamos con atención a los detalles.</p>
-      <div class="btns" data-fade><a class="btn btn--rojo" href="/contacto/#cotizar">Solicitar cotización</a><a class="btn btn--linea" href="/proyectos/"><span>Conoce nuestros proyectos</span></a></div>
-    </div>
-    {cota("Obras reales en Santiago")}
+    <p class="hero__p" data-fade>Construcción, remodelación y ampliación de casas, departamentos y oficinas. Planificamos cada obra y la ejecutamos con atención a los detalles.</p>
+    <div class="btns" data-fade><a class="btn btn--rojo" href="/contacto/#cotizar">Solicitar cotización</a><a class="btn btn--linea" href="/proyectos/"><span>Ver proyectos</span></a></div>
   </div>
+  <a class="hero__scroll" href="#intro" aria-label="Bajar a la siguiente sección"><i></i></a>
 </section>
-<div class="franja" aria-hidden="true"><div class="franja__pista"><span>{marquee}</span><span>{marquee}</span></div></div>
+{banda()}
 
-<section class="sec">
+<section class="sec" id="intro">
   <div class="wrap intro">
     <div class="intro__txt">
       {rise("Construimos confianza|en cada proyecto.")}
@@ -237,10 +274,10 @@ def build_home():
 <section class="sec sec--gris" id="servicios">
   <div class="wrap">
     <div class="sec__cab">{rise("Servicios")}<p class="lead" data-fade>Ejecutamos obras completas, desde la planificación hasta la entrega. Elige un servicio para ver el detalle y obras reales.</p></div>
-    <ul class="servlist">{servlist}</ul>
+    {servlist}
   </div>
-  <div class="seguidor" aria-hidden="true"><img alt="" src="/img/{SERVICES[0]['img']}.webp"></div>
 </section>
+{proceso()}
 
 <section class="sec sec--negro horiz" id="proyectos">
   <div class="wrap"><div class="sec__cab">{rise("Proyectos|destacados")}<p class="lead" data-fade style="color:rgba(255,255,255,.8)">Obras ejecutadas por nuestro equipo, con fotos del proceso y del resultado.</p></div></div>
@@ -263,6 +300,14 @@ def build_home():
   </div>
 </section>
 
+<section class="sec galsec">
+  <div class="wrap">
+    <div class="sec__cab">{rise("Galería|de obras")}<p class="lead" data-fade>Fotos reales de nuestros trabajos. Toca una imagen para ver el proyecto completo.</p></div>
+    <div class="mosaico">{galeria}</div>
+    <div class="btns" style="margin-top:40px"><a class="btn btn--linea" href="/proyectos/"><span>Ver todos los proyectos</span></a></div>
+  </div>
+</section>
+
 <section class="sec sec--negro on-dark">
   <div class="wrap">
     <div class="sec__cab">{rise("Por qué|Constructora Aragón")}<p class="lead" data-fade style="color:rgba(255,255,255,.8)">Entendemos lo que significa ejecutar bien un proyecto, desde su planificación hasta su entrega.</p></div>
@@ -270,10 +315,13 @@ def build_home():
   </div>
 </section>
 
-<section class="sec sec--gris">
+<section class="sec sec--gris" id="comunas">
   <div class="wrap">
-    <div class="sec__cab">{rise("Dónde trabajamos")}<p class="lead" data-fade>Tenemos oficina en Las Condes y ejecutamos obras en distintas comunas de Santiago.</p></div>
-    <ul class="comunas">{coms}</ul>
+    <div class="sec__cab">{rise("Servicios por|comuna")}<p class="lead" data-fade>Oficina en Las Condes y obras en distintas comunas de Santiago. Elige tu comuna para ver cada especialidad.</p></div>
+    <div class="matriz">
+      <div class="matriz__tabs" role="tablist" aria-label="Comunas">{tabs}</div>
+      <div class="matriz__paneles">{paneles}</div>
+    </div>
   </div>
 </section>
 '''
@@ -283,9 +331,10 @@ def build_home():
 
 # ---------------------------------------------------------------- Servicios
 def build_servicios():
-    rows = "".join(f'''<li><a href="/servicios/{s['slug']}/" data-img="/img/{s['img']}.webp">{img(s['img'], s['name'], 'mini')}<h3>{e(s['name'])}</h3><p>{e(s['lead'])}</p><span class="flecha">{ICON_FLECHA}</span></a></li>''' for s in SERVICES)
+    rows = servpanel([(f"/servicios/{s['slug']}/", s['img'], s['name'], s['lead']) for s in SERVICES])
     body = phero([("Inicio", "/"), ("Servicios", "/servicios/")], "Servicios de|construcción", "Remodelaciones, ampliaciones, quinchos, terrazas, pisos y pintura para casas, departamentos y oficinas en Santiago.", "quincho-terraza-interior-1") + f'''
-<section class="sec"><div class="wrap"><ul class="servlist">{rows}</ul></div><div class="seguidor" aria-hidden="true"><img alt="" src="/img/{SERVICES[0]['img']}.webp"></div></section>'''
+<section class="sec"><div class="wrap">{rows}</div></section>
+{proceso()}'''
     page("/servicios/", "Servicios de construcción y remodelación en Santiago | Constructora Aragón",
          "Ampliaciones, remodelación de cocinas y baños, quinchos, terrazas y pérgolas, pisos, pintura y remodelación integral en Santiago.", body,
          ld=[ld_crumbs([("Inicio", "/"), ("Servicios", "/servicios/")])])
@@ -386,11 +435,12 @@ def build_comunas():
     body = phero([("Inicio", "/"), ("Comunas", "/comunas/")], "Dónde|trabajamos", f"Oficina en {SITE['address']}. Ejecutamos obras en estas comunas de Santiago.", "terraza-ampliacion-3") + f'<section class="sec"><div class="wrap"><ul class="comunas">{lis}</ul></div></section>'
     page("/comunas/", "Comunas donde trabajamos | Constructora Aragón", "Constructora Aragón ejecuta obras de construcción, remodelación y ampliación en Las Condes, Vitacura, Lo Barnechea, Providencia, Ñuñoa, La Reina y más comunas de Santiago.", body)
     for c in COMUNAS:
-        rows = "".join(f'''<li><a href="/servicios/{s['slug']}/{c['slug']}/" data-img="/img/{s['img']}.webp">{img(s['img'], s['name'], 'mini')}<h3>{e(s['name'])}</h3><p>{e(s['lead'])}</p><span class="flecha">{ICON_FLECHA}</span></a></li>''' for s in SERVICES)
+        rows = servpanel([(f"/servicios/{s['slug']}/{c['slug']}/", s['img'], s['name'], s['lead']) for s in SERVICES])
         cerca = "".join(f'<li><a href="/comunas/{n}/">{e(C[n]["name"])}</a></li>' for n in c["near"] if n in C)
         crumbs = [("Inicio", "/"), ("Comunas", "/comunas/"), (c["name"], f"/comunas/{c['slug']}/")]
         body = phero(crumbs, f"Constructora en|{c['name']}", f"Remodelaciones, ampliaciones, quinchos, terrazas, pisos y pintura para {c['mix']} en {c['name']}, incluyendo sectores como {', '.join(c['sectors'][:3])}.", "terraza-ampliacion-1") + f'''
-<section class="sec"><div class="wrap"><div class="sec__cab">{rise("Servicios en|" + c["name"])}<p class="lead" data-fade>Elige el tipo de obra para ver el detalle en tu comuna.</p></div><ul class="servlist">{rows}</ul></div><div class="seguidor" aria-hidden="true"><img alt="" src="/img/{SERVICES[0]['img']}.webp"></div></section>
+<section class="sec"><div class="wrap"><div class="sec__cab">{rise("Servicios en|" + c["name"])}<p class="lead" data-fade>Elige el tipo de obra para ver el detalle en tu comuna.</p></div>{rows}</div></section>
+<section class="sec sec--negro"><div class="wrap"><div class="sec__cab">{rise("Obras de|referencia")}<p class="lead" data-fade style="color:rgba(255,255,255,.8)">Trabajos reales ejecutados por Constructora Aragón en Santiago.</p></div><div class="grid-p">{"".join(pcard(P[x]) for x in ["ampliacion-terraza-casa","quincho-carbon-y-gas","remodelacion-total-de-cocina","ampliacion-quincho-madera-nativa","enchape-de-ladrillo-departamento","pintura-de-piscina"])}</div></div></section>
 <section class="sec sec--gris"><div class="wrap"><h3 style="margin:0 0 20px">Comunas cercanas</h3><ul class="enlaces">{cerca}</ul></div></section>'''
         page(f"/comunas/{c['slug']}/", f"Constructora en {c['name']}: remodelaciones y ampliaciones | Constructora Aragón",
              f"Constructora en {c['name']}: ampliaciones, remodelación de cocinas y baños, quinchos, terrazas, pisos y pintura. Cotiza por WhatsApp.", body, ld=[ld_crumbs(crumbs)])
