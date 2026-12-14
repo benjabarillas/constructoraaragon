@@ -182,3 +182,21 @@ COMUNAS = [
     {"slug": "calera-de-tango", "name": "Calera de Tango", "mix": "casas y parcelas", "sectors": [], "near": ["san-bernardo", "padre-hurtado", "maipu", "talagante"]},
     {"slug": "buin", "name": "Buin", "mix": "casas y parcelas", "sectors": [], "near": ["san-bernardo", "pirque", "calera-de-tango", "talagante"]},
 ]
+
+# Ubicación de cada comuna (datos geográficos públicos, no del negocio): sector de Santiago y provincia.
+# Se usan para que cada página de comuna tenga contenido propio. "muni" = municipalidad donde se tramitan permisos.
+_SECTOR = {
+    "oriente": ["las-condes", "vitacura", "lo-barnechea", "providencia", "nunoa", "la-reina", "penalolen"],
+    "suroriente": ["la-florida", "macul", "puente-alto", "pirque"],
+    "centro": ["santiago", "recoleta", "independencia", "estacion-central"],
+    "norte": ["huechuraba", "conchali", "quilicura", "renca", "colina", "lampa"],
+    "poniente": ["quinta-normal", "lo-prado", "cerro-navia", "pudahuel", "maipu", "cerrillos", "padre-hurtado", "penaflor", "talagante"],
+    "sur": ["pedro-aguirre-cerda", "san-miguel", "san-joaquin", "la-cisterna", "lo-espejo", "la-granja", "san-ramon", "el-bosque", "la-pintana", "san-bernardo", "calera-de-tango", "buin"],
+}
+_PROVINCIA = {"Cordillera": ["puente-alto", "pirque"], "Maipo": ["san-bernardo", "buin", "calera-de-tango"],
+              "Talagante": ["talagante", "penaflor", "padre-hurtado"], "Chacabuco": ["colina", "lampa"]}
+_MUNI = {"colina": "Colina", "santiago": "Santiago"}
+for _c in COMUNAS:
+    _c["sector"] = next(k for k, v in _SECTOR.items() if _c["slug"] in v)
+    _c["provincia"] = next((k for k, v in _PROVINCIA.items() if _c["slug"] in v), "Santiago")
+    _c["muni"] = _MUNI.get(_c["slug"], _c["name"])

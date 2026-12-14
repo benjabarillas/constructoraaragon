@@ -29,10 +29,38 @@ ICON_WA = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path
 ICON_FLECHA = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'
 ICON_AD = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6"/></svg>'
 
+def webp_size(path):
+    """Ancho y alto de un WebP leyendo su cabecera (sin dependencias)."""
+    with open(path, "rb") as f:
+        h = f.read(30)
+    if h[12:16] == b"VP8X":
+        return 1 + int.from_bytes(h[24:27], "little"), 1 + int.from_bytes(h[27:30], "little")
+    if h[12:16] == b"VP8L":
+        b = int.from_bytes(h[21:25], "little")
+        return (b & 0x3FFF) + 1, ((b >> 14) & 0x3FFF) + 1
+    return int.from_bytes(h[26:28], "little") & 0x3FFF, int.from_bytes(h[28:30], "little") & 0x3FFF
+
+DIMS = {f[:-5]: webp_size(os.path.join(SRC, "img", f)) for f in os.listdir(os.path.join(SRC, "img")) if f.endswith(".webp")}
+
+def wh(name):
+    w, h = DIMS[name]
+    return f'width="{w}" height="{h}"'
+
 def img(name, alt, cls="", attrs="", lazy=True):
     c = f' class="{cls}"' if cls else ""
     l = ' loading="lazy"' if lazy else ' fetchpriority="high"'
-    return f'<img src="/img/{name}.webp" alt="{e(alt)}"{c}{l} decoding="async" {attrs}>'
+    return f'<img src="/img/{name}.webp" alt="{e(alt)}" {wh(name)}{c}{l} decoding="async" {attrs}>'
+
+def clip(text, n=158):
+    """Recorta una meta descripción en el último espacio antes de n caracteres."""
+    if len(text) <= n: return text
+    return text[:n - 1].rsplit(" ", 1)[0].rstrip(",.;:") + "…"
+
+def titulo(*opciones, n=65):
+    """Primera opción de título que cabe en n caracteres (o la más corta)."""
+    for t in opciones:
+        if len(t) <= n: return t
+    return min(opciones, key=len)
 
 def rise(text, tag="h2", cls=""):
     c = f' class="{cls}"' if cls else ""
@@ -86,18 +114,29 @@ def footer():
     <div class="ftr__bajo"><span>© {date.today().year} Constructora Aragón</span><span>Santiago, Chile</span></div>
   </div>
 </footer>
-<a class="wa" href="{wa('Hola Constructora Aragón, quiero cotizar un proyecto.')}" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp">{ICON_WA}<span>Cotizar</span></a>'''
+<a class="wa" href="{wa('Hola Constructora Aragón, quiero cotizar un proyecto.')}" target="_blank" rel="noopener" aria-label="Cotizar por WhatsApp">{ICON_WA}<span>Cotizar</span></a>'''
+
+QUIEN = (f"Constructora Aragón es una empresa constructora con oficina en {SITE['street']}, {SITE['locality']}, Santiago de Chile. "
+         "Ejecuta ampliaciones, remodelación de cocinas y baños, quinchos, terrazas y pérgolas, pisos, pintura y remodelaciones integrales "
+         "para casas, departamentos, oficinas y locales en comunas de la Región Metropolitana.")
+
+def area(c):
+    return {"@type": "AdministrativeArea", "name": c["name"], "url": f"{SITE['url']}/comunas/{c['slug']}/",
+            "containedInPlace": {"@type": "AdministrativeArea", "name": "Región Metropolitana de Santiago"}}
 
 def ld_business():
     return {
         "@context": "https://schema.org", "@type": "GeneralContractor", "@id": SITE["url"] + "/#empresa",
-        "name": SITE["name"], "url": SITE["url"] + "/", "image": SITE["url"] + "/img/terraza-ampliacion-1.webp",
-        "logo": SITE["url"] + "/assets/logo.svg", "telephone": SITE["phone"], "email": SITE["email"],
+        "name": SITE["name"], "description": QUIEN, "url": SITE["url"] + "/", "image": SITE["url"] + "/img/terraza-ampliacion-1.webp",
+        "logo": SITE["url"] + "/apple-touch-icon.png", "telephone": SITE["phone"], "email": SITE["email"],
         "address": {"@type": "PostalAddress", "streetAddress": SITE["street"], "addressLocality": SITE["locality"], "addressRegion": SITE["region"], "postalCode": SITE["postal"], "addressCountry": "CL"},
-        "areaServed": [{"@type": "City", "name": c["name"]} for c in COMUNAS],
+        "areaServed": [area(c) for c in COMUNAS],
         "sameAs": [SITE["instagram"]],
-        "makesOffer": [{"@type": "Offer", "itemOffered": {"@type": "Service", "name": s["name"]}} for s in SERVICES],
+        "contactPoint": {"@type": "ContactPoint", "contactType": "customer service", "telephone": SITE["phone"], "email": SITE["email"], "areaServed": "CL", "availableLanguage": "es"},
+        "makesOffer": [{"@type": "Offer", "itemOffered": {"@type": "Service", "name": s["name"], "url": f"{SITE['url']}/servicios/{s['slug']}/"}} for s in SERVICES],
     }
+
+LD_EMPRESA = ld_business()
 
 def ld_crumbs(items):
     return {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
@@ -116,8 +155,14 @@ def migas(items):
 def _v(rel):
     return hashlib.md5(open(os.path.join(SRC, "assets", rel), "rb").read()).hexdigest()[:8]
 
-def page(path, title, desc, body, og_img="default", ld=None, claro=True, preload=""):
+def page(path, title, desc, body, og_img="default", ld=None, claro=True, preload="", indexar=True):
+    preload = preload or HERO["bg"]; HERO["bg"] = ""
     preload = f'<link rel="preload" as="image" href="/img/{preload}.webp" fetchpriority="high">' if preload else ""
+    ld = list(ld or [])
+    if indexar and not any(x.get("@id") == LD_EMPRESA["@id"] for x in ld):
+        ld.insert(0, LD_EMPRESA)  # misma ficha de empresa (NAP) en todas las páginas
+    canon = f'<link rel="canonical" href="{SITE["url"]}{path}">' if indexar else ""
+    robots = "index,follow,max-image-preview:large" if indexar else "noindex,follow"
     lds = "".join(f'<script type="application/ld+json">{json.dumps(x, ensure_ascii=False)}</script>' for x in (ld or []))
     doc = f'''<!doctype html>
 <html lang="es-CL">
@@ -126,7 +171,7 @@ def page(path, title, desc, body, og_img="default", ld=None, claro=True, preload
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{e(title)}</title>
 <meta name="description" content="{e(desc)}">
-<link rel="canonical" href="{SITE['url']}{path}">
+{canon}
 <meta property="og:type" content="website"><meta property="og:locale" content="es_CL"><meta property="og:site_name" content="Constructora Aragón">
 <meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}">
 <meta property="og:url" content="{SITE['url']}{path}">
@@ -134,7 +179,7 @@ def page(path, title, desc, body, og_img="default", ld=None, claro=True, preload
 <meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="{e(title)}">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{e(title)}"><meta name="twitter:description" content="{e(desc)}"><meta name="twitter:image" content="{SITE['url']}/og/{og_img}.jpg">
-<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="robots" content="{robots}">
 <meta name="geo.region" content="CL-RM"><meta name="geo.placename" content="Las Condes, Santiago">
 <meta name="theme-color" content="#111111">
 <link rel="icon" href="/assets/logo.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">{preload}
@@ -172,7 +217,10 @@ def pcard(p, cls=""):
   <h3>{e(p['title'])}</h3>
 </a>'''
 
+HERO = {"bg": ""}  # imagen de fondo del último phero: se precarga (es el LCP de las páginas interiores)
+
 def phero(path_items, title_lines, lead, bg, btns=True, extra=""):
+    HERO["bg"] = bg
     t = rise(title_lines, "h1")
     b = f'<div class="btns" data-fade><a class="btn btn--rojo" href="{wa("Hola Constructora Aragón, quiero cotizar: " + title_lines.replace("|", " "))}" target="_blank" rel="noopener">{ICON_WA}<span>Cotizar por WhatsApp</span></a><a class="btn btn--linea" href="/proyectos/"><span>Ver proyectos</span></a></div>' if btns else ""
     return f'''<section class="phero">
@@ -189,20 +237,21 @@ def form_html(pre_tipo=None, pre_comuna=None):
     tipos = "".join(f'<label><input type="checkbox" name="tipo" value="{e(s["name"])}"{" checked" if pre_tipo == s["slug"] else ""}><span>{e(s["short"])}</span></label>' for s in SERVICES) + '<label><input type="checkbox" name="tipo" value="Otro"><span>Otro</span></label>'
     coms = '<option value="">Selecciona tu comuna</option>' + "".join(f'<option{" selected" if pre_comuna == c["slug"] else ""}>{e(c["name"])}</option>' for c in COMUNAS) + '<option>Otra comuna</option>'
     return f'''<form class="form" data-wa="{SITE['phone'].lstrip('+')}" data-mail="{SITE['email']}" data-fs="771079f0c7a9f716b30f0042b397f826" novalidate>
-  <div class="campo"><label for="f-nombre">Nombre</label><input id="f-nombre" name="nombre" autocomplete="name" required></div>
+  <div class="campo"><label for="f-nombre">Nombre <em>(obligatorio)</em></label><input id="f-nombre" name="nombre" autocomplete="name" required></div>
   <div class="campo"><label for="f-empresa">Empresa <em>(opcional)</em></label><input id="f-empresa" name="empresa" autocomplete="organization"></div>
-  <div class="campo"><label for="f-tel">Teléfono</label><input id="f-tel" name="telefono" type="tel" autocomplete="tel" placeholder="+56 9"></div>
-  <div class="campo"><label for="f-correo">Correo</label><input id="f-correo" name="correo" type="email" autocomplete="email"></div>
+  <p class="form__nota" id="f-nota">Déjanos al menos un teléfono o un correo para responderte.</p>
+  <div class="campo"><label for="f-tel">Teléfono</label><input id="f-tel" name="telefono" type="tel" autocomplete="tel" placeholder="+56 9 XXXX XXXX" aria-describedby="f-nota"></div>
+  <div class="campo"><label for="f-correo">Correo</label><input id="f-correo" name="correo" type="email" autocomplete="email" spellcheck="false" aria-describedby="f-nota"></div>
   <fieldset class="campo campo--full" style="border:0;padding:0;margin:0"><legend style="font-weight:600;font-size:15px;margin-bottom:8px">Tipo de proyecto</legend><div class="tipos">{tipos}</div></fieldset>
   <div class="campo campo--full"><label for="f-comuna">Comuna de la obra</label><select id="f-comuna" name="comuna">{coms}</select></div>
   <div class="campo campo--full"><label for="f-msg">Cuéntanos tu proyecto</label><textarea id="f-msg" name="mensaje" placeholder="Qué quieres hacer, medidas aproximadas, plazos…"></textarea></div>
   <input type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
-  <p class="form__error" role="alert"></p>
+  <p class="form__error" id="f-error" role="alert"></p>
   <p class="form__ok" role="status"></p>
   <div class="form__pie">
     <button class="btn btn--rojo" type="submit" data-via="wa">{ICON_WA}<span>Enviar por WhatsApp</span></button>
     <button class="btn btn--linea" type="submit" data-via="correo"><span>Enviar por correo</span></button>
-    <p>Con WhatsApp se abre el chat con tu solicitud lista; si puedes, adjunta fotos del lugar. Con "Enviar por correo" la solicitud nos llega al instante, sin abrir nada.</p>
+    <p>Con WhatsApp se abre el chat con tu solicitud lista; si puedes, adjunta fotos del lugar. Con “Enviar por correo” la solicitud nos llega al instante, sin abrir nada.</p>
   </div>
 </form>'''
 
@@ -216,7 +265,8 @@ ICONS = {
 def servpanel(items):
     """items: (href, img, name, lead). Lista con vista previa fija al lado (sin imagen que siga al cursor)."""
     lis = "".join(f'''<li><a href="{h}" data-i="{i}">{img(im, n, 'mini')}<span class="servlist__txt"><h3>{e(n)}</h3><p>{e(l)}</p></span><span class="flecha">{ICON_FLECHA}</span></a></li>''' for i, (h, im, n, l) in enumerate(items))
-    prev = "".join(f'<img src="/img/{im}.webp" alt="" loading="lazy" decoding="async"{" class=\"on\"" if i == 0 else ""}>' for i, (h, im, n, l) in enumerate(items))
+    on = ' class="on"'
+    prev = "".join(f'<img src="/img/{im}.webp" alt="" {wh(im)} loading="lazy" decoding="async"{on if i == 0 else ""}>' for i, (h, im, n, l) in enumerate(items))
     return f'<div class="servpanel"><ul class="servlist">{lis}</ul><div class="servprev" aria-hidden="true">{prev}</div></div>'
 
 def banda():
@@ -239,6 +289,8 @@ def proceso():
 
 # ---------------------------------------------------------------- Portada
 HOME_FAQ = [
+    ("¿Qué es Constructora Aragón?", QUIEN),
+    ("¿Dónde está la oficina de Constructora Aragón?", f"En {SITE['address']}. Desde ahí coordinamos obras en {len(COMUNAS)} comunas de la Región Metropolitana. Contacto: WhatsApp {SITE['phone_display']} o {SITE['email']}."),
     ("¿En qué comunas trabajan?", "Tenemos oficina en Las Condes y ejecutamos obras en las comunas del Gran Santiago y alrededores: desde Las Condes, Vitacura, Lo Barnechea y Providencia hasta Maipú, La Florida, Puente Alto, San Bernardo, Colina y Chicureo, Lampa y Buin."),
     ("¿Cómo pido una cotización?", "Escríbenos por WhatsApp al +56 9 8411 8639 o completa el formulario de contacto. Si puedes, envía fotos del lugar, medidas aproximadas y la comuna de la obra."),
     ("¿Trabajan con empresas?", "Sí. Además de casas y departamentos, ejecutamos remodelaciones y habilitaciones de oficinas y locales, como la remodelación del segundo piso de Heal Chile."),
@@ -264,12 +316,13 @@ def build_home():
            ("enchape-ladrillo-1", "enchape-de-ladrillo-departamento"), ("quincho-carbon-gas-1", "quincho-carbon-y-gas"), ("piscina-3", "pintura-de-piscina"),
            ("quincho-terraza-interior-2", "ampliacion-quincho-madera-nativa"), ("piso-vinilico-3", "piso-vinilico-centro-kinesiologico"), ("bano-mueble", "remodelacion-de-bano")]
     galeria = "".join(f'<a class="mos" href="/proyectos/{p}/">{img(i, P[p]["title"])}<span>{e(P[p]["title"])}</span></a>' for i, p in gal)
-    tabs = "".join(f'<button role="tab" aria-selected="{"true" if c["slug"] == "las-condes" else "false"}" aria-controls="cm-{c["slug"]}" id="tb-{c["slug"]}">{e(c["name"])}</button>' for c in COMUNAS) + f'<a class="matriz__otra" href="{wa("Hola Constructora Aragón, quiero cotizar una obra en otra comuna: ")}" target="_blank" rel="noopener">Otra comuna</a>'
+    tabs = "".join(f'<button role="tab" aria-selected="{"true" if c["slug"] == "las-condes" else "false"}" aria-controls="cm-{c["slug"]}" id="tb-{c["slug"]}">{e(c["name"])}</button>' for c in COMUNAS)
+    otra_com = f'<a class="matriz__otra" href="{wa("Hola Constructora Aragón, quiero cotizar una obra en otra comuna: ")}" target="_blank" rel="noopener">Otra comuna</a>'
     paneles = "".join(f'''<div class="matriz__panel" role="tabpanel" id="cm-{c["slug"]}" aria-labelledby="tb-{c["slug"]}"{"" if c["slug"] == "las-condes" else " hidden"}>
       <ul>{"".join(f'<li><a href="/servicios/{s["slug"]}/{c["slug"]}/">{img(s["img"], "", "matriz__img")}<span>{e(s["name"])}<small>en {e(c["name"])}</small></span></a></li>' for s in SERVICES)}</ul>
       <a class="matriz__mas" href="/comunas/{c["slug"]}/">Todo sobre {e(c["name"])}</a></div>''' for k, c in enumerate(COMUNAS))
     faqh = "".join(f'<details><summary>{e(q)}<i></i></summary><p>{e(a)}</p></details>' for q, a in HOME_FAQ)
-    home_faq_html = f'''<section class="sec"><div class="wrap cols"><div>{rise("Preguntas|frecuentes")}<p class="muted" data-fade style="margin-top:20px">¿Otra duda? Escríbenos por WhatsApp.</p></div><div class="faq">{faqh}</div></div></section>'''
+    home_faq_html = f'''<section class="sec"><div class="wrap cols"><div>{rise("Preguntas|frecuentes")}<p class="muted" data-fade style="margin-top:20px">¿Otra duda? Escríbenos por <a href="{wa('Hola Constructora Aragón, tengo una consulta: ')}" target="_blank" rel="noopener">WhatsApp</a>.</p></div><div class="faq">{faqh}</div></div></section>'''
     body = f'''
 <section class="hero">
   <div class="hero__mosaico" aria-hidden="true">{mosaico}</div>
@@ -289,7 +342,7 @@ def build_home():
       {rise("Construimos confianza|en cada proyecto.")}
       <div style="height:clamp(24px,3vw,40px)"></div>
       <p data-fade>Cada proyecto representa una inversión, una oportunidad y un desafío. Por eso abordamos cada trabajo con responsabilidad, planificación y atención a los detalles.</p>
-      <p data-fade class="muted">Trabajamos para personas y empresas: ampliaciones, quinchos y terrazas, cocinas y baños, pisos, pintura y habilitación de oficinas.</p>
+      <p data-fade class="muted">{e(QUIEN)} Cotizaciones por WhatsApp al {SITE['phone_display']} o a {SITE['email']}.</p>
       <div class="btns" data-fade style="margin-top:28px"><a class="btn btn--linea" href="/nosotros/"><span>Conoce la empresa</span></a></div>
     </div>
     <div class="intro__foto">{img("terraza-ampliacion-2", "Terraza ampliada por Constructora Aragón", attrs="data-parallax")}</div>
@@ -344,14 +397,14 @@ def build_home():
   <div class="wrap">
     <div class="sec__cab">{rise("Servicios por|comuna")}<p class="lead" data-fade>Oficina en Las Condes y obras en distintas comunas de Santiago. Elige tu comuna para ver cada especialidad.</p></div>
     <div class="matriz">
-      <div class="matriz__tabs" role="tablist" aria-label="Comunas">{tabs}</div>
+      <div class="matriz__tabs" role="tablist" aria-label="Comunas">{tabs}</div>{otra_com}
       <div class="matriz__paneles">{paneles}</div>
     </div>
   </div>
 </section>
 '''
     page("/", "Constructora Aragón | Constructora en Las Condes y Santiago",
-         "Constructora en Las Condes: ampliaciones, remodelación de cocinas y baños, quinchos, terrazas, pisos y pintura en Santiago. Obras reales y cotización por WhatsApp.",
+         "Constructora en Las Condes: ampliaciones, cocinas y baños, quinchos, terrazas, pisos y pintura en Santiago. Obras reales y cotización por WhatsApp.",
          body + home_faq_html, ld=[ld_business(), ld_faq(HOME_FAQ), {"@context": "https://schema.org", "@type": "WebSite", "name": SITE["name"], "url": SITE["url"] + "/", "inLanguage": "es-CL"}], preload="terraza-ampliacion-1")
 
 # ---------------------------------------------------------------- Servicios
@@ -360,7 +413,7 @@ def build_servicios():
     body = phero([("Inicio", "/"), ("Servicios", "/servicios/")], "Servicios de|construcción", "Remodelaciones, ampliaciones, quinchos, terrazas, pisos y pintura para casas, departamentos y oficinas en Santiago.", "quincho-terraza-interior-1") + f'''
 <section class="sec"><div class="wrap">{rows}</div></section>
 {proceso()}'''
-    page("/servicios/", "Servicios de construcción y remodelación en Santiago | Constructora Aragón",
+    page("/servicios/", "Servicios de construcción y remodelación | Constructora Aragón",
          "Ampliaciones, remodelación de cocinas y baños, quinchos, terrazas y pérgolas, pisos, pintura y remodelación integral en Santiago.", body,
          ld=[ld_crumbs([("Inicio", "/"), ("Servicios", "/servicios/")])])
 
@@ -368,7 +421,7 @@ def build_servicios():
         projs = [P[x] for x in s["projects"]]
         gal = "".join(pcard(p) for p in projs)
         faq = "".join(f'<details><summary>{e(q)}<i></i></summary><p>{e(a)}</p></details>' for q, a in s["faq"])
-        coms = "".join(f'<li><a href="/servicios/{s["slug"]}/{c["slug"]}/">{e(s["short"])} en {e(c["name"])}</a></li>' for c in COMUNAS) + f'<li><a href="{wa("Hola Constructora Aragón, quiero cotizar " + s["name"].lower() + " en otra comuna: ")}" target="_blank" rel="noopener">Otra comuna</a></li>'
+        coms = "".join(f'<li><a href="/servicios/{s["slug"]}/{c["slug"]}/"><span class="sr">{e(s["short"])} en </span>{e(c["name"])}</a></li>' for c in COMUNAS) + f'<li><a href="{wa("Hola Constructora Aragón, quiero cotizar " + s["name"].lower() + " en otra comuna: ")}" target="_blank" rel="noopener">Otra comuna</a></li>'
         inc = "".join(f"<li>{e(i)}</li>" for i in s["includes"])
         otros = "".join(f'<li><a href="/servicios/{o["slug"]}/">{e(o["name"])}</a></li>' for o in SERVICES if o is not s)
         body = phero([("Inicio", "/"), ("Servicios", "/servicios/"), (s["name"], f"/servicios/{s['slug']}/")], s["name"], s["lead"], s["img"]) + f'''
@@ -391,9 +444,9 @@ def build_servicios():
   <h3 style="margin:56px 0 20px">Otros servicios</h3><ul class="enlaces">{otros}</ul>
 </div></section>'''
         page(f"/servicios/{s['slug']}/", f"{s['name']} en Santiago | Constructora Aragón",
-             f"{s['lead']} Obras reales y cotización por WhatsApp con Constructora Aragón.", body, og_img="s-"+s["slug"],
+             clip(f"{s['name']} en Santiago: " + s['lead'][0].lower() + s['lead'][1:] + " Obras reales y cotización por WhatsApp."), body, og_img="s-"+s["slug"],
              ld=[ld_crumbs([("Inicio", "/"), ("Servicios", "/servicios/"), (s["name"], f"/servicios/{s['slug']}/")]), ld_faq(s["faq"]),
-                 {"@context": "https://schema.org", "@type": "Service", "name": s["name"], "description": s["lead"], "provider": {"@id": SITE["url"] + "/#empresa"}, "areaServed": [c["name"] for c in COMUNAS]}])
+                 {"@context": "https://schema.org", "@type": "Service", "name": s["name"], "description": s["lead"], "url": f"{SITE['url']}/servicios/{s['slug']}/", "serviceType": s["name"], "provider": {"@id": SITE["url"] + "/#empresa"}, "areaServed": [area(c) for c in COMUNAS]}])
 
 # ---------------------------------------------------------------- Servicio × comuna
 INTRO_VARIANTS = [
@@ -422,7 +475,7 @@ def build_combos():
             # FAQ local + del servicio
             local = []
             if s["slug"] in ("ampliaciones", "quinchos", "terrazas-y-pergolas"):
-                local.append((f"¿Necesito permiso municipal en {c['name']}?", f"Las ampliaciones y construcciones nuevas normalmente se tramitan ante la Dirección de Obras Municipales (DOM) de {c['name']}. Antes de cotizar revisamos tu caso y te orientamos sobre el trámite."))
+                local.append((f"¿Necesito permiso municipal en {c['name']}?", f"Las ampliaciones y construcciones nuevas normalmente se tramitan ante la Dirección de Obras Municipales (DOM) de la Municipalidad de {c['muni']}. Antes de cotizar revisamos tu caso y te orientamos sobre el trámite."))
             if "departamento" in c["mix"]:
                 local.append((f"¿Trabajan en departamentos de {c['name']}?", f"Sí. En edificios de {c['name']} coordinamos con la administración los horarios de trabajo, el uso de ascensores y el retiro de escombros según el reglamento de copropiedad."))
             local.append((f"¿Cómo pido una cotización en {c['name']}?", f"Escríbenos por WhatsApp al {SITE['phone_display']} con fotos del lugar, medidas aproximadas y la dirección en {c['name']}. Con eso preparamos una primera estimación y coordinamos una visita si es necesaria."))
@@ -437,7 +490,7 @@ def build_combos():
             body = phero(crumbs, title_h1, intro, s["img"]) + f'''
 <section class="sec"><div class="wrap cols">
   <div class="prosa">{rise("Qué incluye")}<div style="height:28px"></div><ul class="check">{inc}</ul></div>
-  <div>{cota(c["name"])}<p style="margin-top:24px" class="muted">Oficina en {e(SITE["address"])}. Atendemos obras en {e(c["name"])} y comunas cercanas.</p>
+  <div>{cota(c["name"])}<p style="margin-top:24px" class="muted">Oficina en {e(SITE["address"])}. Atendemos obras en {e(c["name"])} ({SECTOR_TXT[c["sector"]]} de Santiago) y comunas cercanas.</p>
     <div class="btns" style="margin-top:24px"><a class="btn btn--rojo" href="{wa(f'Hola Constructora Aragón, quiero cotizar {serv_l} en {c["name"]}.')}" target="_blank" rel="noopener">{ICON_WA}<span>Cotizar en {e(c["name"])}</span></a></div></div>
 </div></section>
 <section class="sec sec--gris"><div class="wrap">
@@ -453,29 +506,135 @@ def build_combos():
   <h3 style="margin:48px 0 20px">{e(s["short"])} en comunas cercanas</h3><ul class="enlaces">{cercanas}</ul>
 </div></section>
 <section class="sec" id="cotizar"><div class="wrap cotiza">
-  <div>{rise("Cotiza tu obra|en " + c["name"])}<p data-fade style="margin-top:20px">Completa el formulario y se abrirá WhatsApp con tu solicitud lista para enviar.</p></div>
+  <div>{rise("Cotiza tu obra|en " + c["name"])}<p data-fade style="margin-top:20px">Completa el formulario y envíalo por WhatsApp o por correo.</p></div>
   {form_html(s["slug"], c["slug"])}
 </div></section>'''
-            page(path, f"{s['name']} en {c['name']} | Constructora Aragón",
-                 f"{s['name']} en {c['name']}. {s['lead']} Cotiza por WhatsApp con Constructora Aragón.",
+            d1 = f"{s['name']} en {c['name']}: " + s['lead'][0].lower() + s['lead'][1:] + " Cotiza por WhatsApp."
+            d2 = f"{s['name']} en {c['name']}, {SECTOR_TXT[c['sector']]} de Santiago, con Constructora Aragón. Obras reales y cotización por WhatsApp."
+            page(path, titulo(f"{s['name']} en {c['name']} | Constructora Aragón", f"{s['name']} en {c['name']}"),
+                 d1 if len(d1) <= 158 else clip(d2),
                  body, og_img="s-"+s["slug"], ld=[ld_crumbs(crumbs), ld_faq(faqs),
-                 {"@context": "https://schema.org", "@type": "Service", "name": f"{s['name']} en {c['name']}", "provider": {"@id": SITE["url"] + "/#empresa"}, "areaServed": {"@type": "City", "name": c["name"]}}])
+                 {"@context": "https://schema.org", "@type": "Service", "name": f"{s['name']} en {c['name']}", "provider": {"@id": SITE["url"] + "/#empresa"}, "serviceType": s["name"], "url": SITE["url"] + path, "areaServed": area(c)}])
 
 # ---------------------------------------------------------------- Comunas
+SECTOR_TXT = {"oriente": "sector oriente", "suroriente": "sector suroriente", "centro": "sector centro",
+              "norte": "sector norte", "poniente": "sector poniente", "sur": "sector sur"}
+# Perfil según el tipo de vivienda de cada comuna: ordena servicios y elige obras de referencia afines.
+PERFILES = {
+    "oficinas": {"serv": ["remodelacion-integral", "remodelacion-de-cocinas", "remodelacion-de-banos", "pisos", "pintura", "ampliaciones", "terrazas-y-pergolas", "quinchos"],
+                 "obras": ["remodelacion-oficinas-heal", "piso-vinilico-centro-kinesiologico", "enchape-de-ladrillo-departamento", "ampliacion-cocina-departamento", "remodelacion-de-bano", "pintura-hall-living-comedor"],
+                 "img": "oficina-heal-4"},
+    "deptos": {"serv": ["remodelacion-de-cocinas", "remodelacion-de-banos", "pisos", "pintura", "remodelacion-integral", "terrazas-y-pergolas", "ampliaciones", "quinchos"],
+               "obras": ["enchape-de-ladrillo-departamento", "ampliacion-cocina-departamento", "remodelacion-de-bano", "remodelacion-total-de-cocina", "pintura-hall-living-comedor", "porcelanato-living-comedor-cocina"],
+               "img": "enchape-ladrillo-1"},
+    "mixto": {"serv": ["ampliaciones", "remodelacion-de-cocinas", "remodelacion-de-banos", "quinchos", "terrazas-y-pergolas", "pisos", "pintura", "remodelacion-integral"],
+              "obras": ["ampliacion-terraza-casa", "remodelacion-total-de-cocina", "enchape-de-ladrillo-departamento", "quincho-carbon-y-gas", "remodelacion-de-bano", "ampliacion-cocina-departamento"],
+              "img": "cocina-isla-2"},
+    "casas": {"serv": ["ampliaciones", "quinchos", "terrazas-y-pergolas", "remodelacion-de-cocinas", "remodelacion-de-banos", "pisos", "pintura", "remodelacion-integral"],
+              "obras": ["ampliacion-terraza-casa", "quincho-carbon-y-gas", "ampliacion-quincho-madera-nativa", "remodelacion-total-de-cocina", "ampliacion-sala-de-estar", "remodelacion-terraza-y-patio"],
+              "img": "terraza-ampliacion-1"},
+    "parcelas": {"serv": ["quinchos", "terrazas-y-pergolas", "ampliaciones", "pintura", "remodelacion-de-cocinas", "remodelacion-de-banos", "pisos", "remodelacion-integral"],
+                 "obras": ["ampliacion-quincho-madera-nativa", "quincho-carbon-y-gas", "pintura-de-piscina", "deck-exterior-terraza", "remodelacion-terraza-y-patio", "ampliacion-terraza-casa"],
+                 "img": "quincho-ampliacion-1"},
+}
+
+def perfil(c):
+    m = c["mix"]
+    if "oficinas" in m: return "oficinas"
+    if "parcelas" in m: return "parcelas"
+    if m.startswith("departamentos"): return "deptos"
+    if "departamentos" in m: return "mixto"
+    return "casas"
+
+def lista_y(xs):
+    return xs[0] if len(xs) == 1 else ", ".join(xs[:-1]) + " y " + xs[-1]
+
+def oficina_rel(c):
+    if c["slug"] == "las-condes":
+        return f"Nuestra oficina está en la misma comuna, en {SITE['street']}."
+    if "las-condes" in c["near"]:
+        return f"Es una comuna cercana a Las Condes, donde está nuestra oficina ({SITE['street']})."
+    return f"Coordinamos las obras desde nuestra oficina en {SITE['street']}, Las Condes."
+
+def comuna_quien(c):
+    """Párrafo citable: quién, qué y dónde, con datos propios de la comuna."""
+    sect = f", en sectores como {lista_y(c['sectors'][:4])}" if c["sectors"] else ""
+    return (f"Constructora Aragón ejecuta obras de construcción, remodelación y ampliación en {c['name']}, "
+            f"en el {SECTOR_TXT[c['sector']]} de Santiago (Provincia de {c['provincia']}, Región Metropolitana). "
+            f"{oficina_rel(c)} En {c['name']} atendemos {c['mix']}{sect}.")
+
+def comuna_claves(c):
+    m, out = c["mix"], []
+    if "departamentos" in m:
+        out.append("En edificios coordinamos la obra con la administración: horarios permitidos, uso de ascensores, protección de áreas comunes y retiro de escombros según el reglamento de copropiedad.")
+    if "casas" in m:
+        out.append(f"Las ampliaciones y construcciones nuevas en casas se tramitan ante la Dirección de Obras Municipales (DOM) de la Municipalidad de {c['muni']}. Te orientamos sobre el trámite antes de cotizar.")
+    if "parcelas" in m:
+        out.append("En parcelas suele haber más espacio exterior para quinchos, terrazas y pérgolas; coordinamos con anticipación el acceso y el traslado de materiales.")
+    if "oficinas" in m:
+        out.append("En oficinas y locales planificamos la obra para afectar lo menos posible la atención; por ejemplo, en 2025 cambiamos el piso de un centro kinesiológico en un fin de semana.")
+    if c["slug"] != "las-condes":
+        out.append(f"Para obras en {c['name']}, envíanos por WhatsApp fotos y medidas aproximadas: con eso preparamos una primera estimación y coordinamos la visita a terreno.")
+    out.append("La cotización detalla partidas, materiales, plazo y condiciones de pago antes de empezar.")
+    return out
+
+def comuna_faq(c):
+    sect = f", incluyendo sectores como {lista_y(c['sectors'][:3])}" if c["sectors"] else ""
+    f = [(f"¿Constructora Aragón hace obras en {c['name']}?",
+          f"Sí. Ejecutamos ampliaciones, remodelación de cocinas y baños, quinchos, terrazas, pisos y pintura en {c['name']}{sect}. Coordinamos cada obra desde nuestra oficina en {SITE['street']}, Las Condes.")]
+    if "casas" in c["mix"]:
+        f.append((f"¿Dónde se tramita el permiso para ampliar una casa en {c['name']}?",
+                  f"En la Dirección de Obras Municipales (DOM) de la Municipalidad de {c['muni']}. Antes de empezar revisamos tu caso y te orientamos sobre el trámite."))
+    if "departamentos" in c["mix"]:
+        f.append((f"¿Trabajan en departamentos de {c['name']}?",
+                  f"Sí. En edificios de {c['name']} coordinamos con la administración los horarios de trabajo, el uso de ascensores y el retiro de escombros según el reglamento de copropiedad."))
+    if "parcelas" in c["mix"]:
+        f.append((f"¿Trabajan en parcelas de {c['name']}?",
+                  "Sí. En parcelas hacemos quinchos, terrazas, pérgolas y ampliaciones, y coordinamos con anticipación el acceso y el traslado de materiales."))
+    f.append((f"¿Cómo cotizo una obra en {c['name']}?",
+              f"Escríbenos por WhatsApp al {SITE['phone_display']} o a {SITE['email']} con fotos del lugar, medidas aproximadas y la dirección en {c['name']}. También puedes usar el formulario de contacto."))
+    return f
+
 def build_comunas():
-    lis = "".join(f'<li><a href="/comunas/{c["slug"]}/">{e(c["name"])}<span aria-hidden="true">{ICON_FLECHA}</span></a></li>' for c in COMUNAS) + f'''<li><a href="{wa('Hola Constructora Aragón, quiero cotizar una obra en otra comuna: ')}" target="_blank" rel="noopener">Otra comuna<span aria-hidden="true">{ICON_FLECHA}</span></a></li>'''
-    body = phero([("Inicio", "/"), ("Comunas", "/comunas/")], "Dónde|trabajamos", f"Oficina en {SITE['address']}. Ejecutamos obras en estas comunas de Santiago.", "terraza-ampliacion-3") + f'<section class="sec"><div class="wrap"><ul class="comunas">{lis}</ul></div></section>'
-    page("/comunas/", "Constructora en Santiago por comuna | Constructora Aragón", "Constructora Aragón ejecuta obras de construcción, remodelación y ampliación en Las Condes, Vitacura, Lo Barnechea, Providencia, Ñuñoa, La Reina y más comunas de Santiago.", body)
+    otra = wa('Hola Constructora Aragón, quiero cotizar una obra en otra comuna: ')
+    lis = "".join(f'<li><a href="/comunas/{c["slug"]}/">{e(c["name"])}<span aria-hidden="true">{ICON_FLECHA}</span></a></li>' for c in COMUNAS) + f'<li><a href="{otra}" target="_blank" rel="noopener">Otra comuna<span aria-hidden="true">{ICON_FLECHA}</span></a></li>'
+    crumbs0 = [("Inicio", "/"), ("Comunas", "/comunas/")]
+    body = phero(crumbs0, "Dónde|trabajamos", f"Oficina en {SITE['address']}. Ejecutamos obras en {len(COMUNAS)} comunas de la Región Metropolitana: sector oriente, centro, norte, poniente, sur y suroriente de Santiago.", "terraza-ampliacion-3") + f'<section class="sec"><div class="wrap"><ul class="comunas">{lis}</ul></div></section>'
+    page("/comunas/", "Constructora en Santiago por comuna | Constructora Aragón", "Constructora Aragón hace obras de construcción, remodelación y ampliación en Las Condes, Vitacura, Lo Barnechea, Providencia, Ñuñoa y más comunas de Santiago.", body,
+         ld=[ld_crumbs(crumbs0)])
     for c in COMUNAS:
-        rows = servpanel([(f"/servicios/{s['slug']}/{c['slug']}/", s['img'], s['name'], s['lead']) for s in SERVICES])
-        cerca = "".join(f'<li><a href="/comunas/{n}/">{e(C[n]["name"])}</a></li>' for n in c["near"] if n in C)
-        crumbs = [("Inicio", "/"), ("Comunas", "/comunas/"), (c["name"], f"/comunas/{c['slug']}/")]
-        body = phero(crumbs, f"Constructora en|{c['name']}", f"Remodelaciones, ampliaciones, quinchos, terrazas, pisos y pintura para {c['mix']} en {c['name']}" + (f", incluyendo sectores como {', '.join(c['sectors'][:3])}." if c['sectors'] else "."), "terraza-ampliacion-1") + f'''
-<section class="sec"><div class="wrap"><div class="sec__cab">{rise("Servicios en|" + c["name"])}<p class="lead" data-fade>Elige el tipo de obra para ver el detalle en tu comuna.</p></div>{rows}</div></section>
-<section class="sec sec--negro"><div class="wrap"><div class="sec__cab">{rise("Obras de|referencia")}<p class="lead" data-fade style="color:rgba(255,255,255,.8)">Trabajos reales ejecutados por Constructora Aragón en Santiago.</p></div><div class="grid-p">{"".join(pcard(P[x]) for x in ["ampliacion-terraza-casa","quincho-carbon-y-gas","remodelacion-total-de-cocina","ampliacion-quincho-madera-nativa","enchape-de-ladrillo-departamento","pintura-de-piscina"])}</div></div></section>
-<section class="sec sec--gris"><div class="wrap"><h3 style="margin:0 0 20px">Comunas cercanas</h3><ul class="enlaces">{cerca}</ul></div></section>'''
-        page(f"/comunas/{c['slug']}/", f"Constructora en {c['name']}: remodelaciones y ampliaciones | Constructora Aragón",
-             f"Constructora en {c['name']}: ampliaciones, remodelación de cocinas y baños, quinchos, terrazas, pisos y pintura. Cotiza por WhatsApp.", body, ld=[ld_crumbs(crumbs)])
+        n = c["name"]
+        pf = PERFILES[perfil(c)]
+        rows = servpanel([(f"/servicios/{s['slug']}/{c['slug']}/", s['img'], s['name'], s['lead']) for s in (S[x] for x in pf["serv"])])
+        cerca = "".join(f'<li><a href="/comunas/{x}/">{e(C[x]["name"])}</a></li>' for x in c["near"] if x in C)
+        crumbs = [("Inicio", "/"), ("Comunas", "/comunas/"), (n, f"/comunas/{c['slug']}/")]
+        claves = "".join(f"<li>{e(x)}</li>" for x in comuna_claves(c))
+        faqs = comuna_faq(c)
+        faq = "".join(f'<details><summary>{e(q)}<i></i></summary><p>{e(a)}</p></details>' for q, a in faqs)
+        lead = (f"Remodelaciones, ampliaciones, quinchos, terrazas, pisos y pintura para {c['mix']} en {n}, {SECTOR_TXT[c['sector']]} de Santiago"
+                + (f". Sectores como {lista_y(c['sectors'][:3])}." if c['sectors'] else "."))
+        cot = wa(f"Hola Constructora Aragón, quiero cotizar una obra en {n}.")
+        obras = "".join(pcard(P[x]) for x in pf["obras"])
+        body = phero(crumbs, f"Constructora en|{n}", e(lead), pf["img"]) + f'''
+<section class="sec"><div class="wrap cols">
+  <div class="prosa">{rise("Obras en|" + n)}<div style="height:28px"></div>
+    <p>{e(comuna_quien(c))}</p>
+    <h3 style="margin:36px 0 16px">Qué considerar en tu obra</h3>
+    <ul class="check">{claves}</ul></div>
+  <div>{cota(n)}<p style="margin-top:24px" class="muted">Oficina en {e(SITE["address"])}. <a style="white-space:nowrap" href="{cot}" target="_blank" rel="noopener">WhatsApp {SITE["phone_display"]}</a> · <a href="mailto:{SITE["email"]}">{SITE["email"]}</a></p>
+    <div class="btns" style="margin-top:24px"><a class="btn btn--rojo" href="{cot}" target="_blank" rel="noopener">{ICON_WA}<span>Cotizar en {e(n)}</span></a></div></div>
+</div></section>
+<section class="sec sec--gris"><div class="wrap"><div class="sec__cab">{rise("Servicios en|" + n)}<p class="lead" data-fade>Elige el tipo de obra para ver el detalle en {e(n)}.</p></div>{rows}</div></section>
+<section class="sec sec--negro"><div class="wrap"><div class="sec__cab">{rise("Obras de|referencia")}<p class="lead" data-fade style="color:rgba(255,255,255,.8)">Trabajos reales de Constructora Aragón en Santiago, similares a los que se hacen en {e(c["mix"])}.</p></div><div class="grid-p">{obras}</div></div></section>
+<section class="sec"><div class="wrap cols">
+  <div>{rise("Preguntas|frecuentes")}</div>
+  <div class="faq">{faq}</div>
+</div></section>
+<section class="sec sec--gris"><div class="wrap"><h2 class="h3" style="margin:0 0 20px">Comunas cercanas</h2><ul class="enlaces">{cerca}</ul><p style="margin-top:28px"><a class="matriz__mas" href="/comunas/">Ver todas las comunas</a></p></div></section>'''
+        page(f"/comunas/{c['slug']}/",
+             titulo(f"Constructora en {n}: remodelaciones y ampliaciones", f"Constructora en {n} | Constructora Aragón"),
+             clip(f"Constructora en {n}, {SECTOR_TXT[c['sector']]} de Santiago: ampliaciones, cocinas, baños, quinchos, terrazas, pisos y pintura para {c['mix']}. Cotiza por WhatsApp."),
+             body, ld=[ld_crumbs(crumbs), ld_faq(faqs)])
 
 # ---------------------------------------------------------------- Proyectos
 def build_proyectos():
@@ -514,7 +673,8 @@ def build_proyectos():
 </div></section>
 {ad}
 <section class="sec"><div class="wrap"><div class="sec__cab">{rise("Más proyectos")}</div><div class="grid-p">{"".join(pcard(o, "pcard--claro") for o in otros)}</div></div></section>'''
-        page(f"/proyectos/{p['slug']}/", f"{p['title']} | Proyectos Constructora Aragón", p["text"][:155], body, og_img="p-"+p["slug"], ld=[ld_crumbs(crumbs)])
+        page(f"/proyectos/{p['slug']}/", titulo(f"{p['title']} | Proyectos Constructora Aragón", f"{p['title']} | Constructora Aragón", p["title"]),
+             clip(p["text"] if len(p["text"]) >= 110 else p["text"] + " Obra de Constructora Aragón en Santiago, con fotos del proyecto."), body, og_img="p-"+p["slug"], ld=[ld_crumbs(crumbs)])
 
 # ---------------------------------------------------------------- Nosotros
 def build_nosotros():
@@ -532,6 +692,7 @@ def build_nosotros():
     <div style="height:32px"></div>
     <p data-fade>Creemos que una buena obra no depende únicamente de su resultado final, sino también de la planificación, la coordinación y la dedicación que existe detrás de cada etapa.</p>
     <p data-fade>Nuestro objetivo es construir relaciones de confianza con nuestros clientes, entregando soluciones que respondan a sus necesidades y expectativas.</p>
+    <p data-fade class="muted">{e(QUIEN)}</p>
   </div>
   <div class="intro__foto">{img("terraza-obra-2", "Obra en proceso de Constructora Aragón", attrs="data-parallax")}</div>
 </div></section>
@@ -562,8 +723,37 @@ def build_contacto():
 
 def build_404():
     body = f'''<section class="phero" style="min-height:80svh;display:flex;align-items:center"><div class="wrap">{rise("Esta página|no existe.", "h1")}<p class="lead" data-fade>Puede que el enlace haya cambiado. Vuelve al inicio o revisa nuestros servicios.</p><div class="btns" data-fade style="margin-top:28px"><a class="btn btn--rojo" href="/">Ir al inicio</a><a class="btn btn--linea" href="/servicios/"><span>Ver servicios</span></a></div></div></section>'''
-    page("/404.html", "Página no encontrada | Constructora Aragón", "La página que buscas no existe.", body)
+    page("/404.html", "Página no encontrada | Constructora Aragón", "La página que buscas no existe.", body, indexar=False)
     PAGES.remove("/404.html")
+
+# Rastreadores de buscadores con IA: acceso permitido explícitamente (GEO)
+BOTS_IA = ["GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-SearchBot", "Claude-User",
+           "PerplexityBot", "Perplexity-User", "Google-Extended", "Applebot-Extended"]
+ROBOTS = ("User-agent: *\nAllow: /\n\n# Buscadores y asistentes con IA\n"
+          + "".join(f"User-agent: {b}\nAllow: /\n\n" for b in BOTS_IA)
+          + f"Sitemap: {SITE['url']}/sitemap.xml\n")
+
+def llms_txt():
+    u = SITE["url"]
+    L = [f"# {SITE['name']}", "", f"> {QUIEN}", "",
+         f"- Oficina: {SITE['address']}, Región Metropolitana, Chile",
+         f"- WhatsApp: {SITE['phone_display']} (https://wa.me/{SITE['phone'].lstrip('+')})",
+         f"- Correo: {SITE['email']}",
+         f"- Instagram: {SITE['instagram']}",
+         "- Cotización: por WhatsApp, correo o el formulario de contacto; se recomienda enviar fotos del lugar, medidas aproximadas y la comuna de la obra.",
+         "", "## Páginas principales", "",
+         f"- [Inicio]({u}/): presentación, servicios, proyectos destacados y preguntas frecuentes",
+         f"- [Nosotros]({u}/nosotros/): misión, visión y valores de la empresa",
+         f"- [Contacto]({u}/contacto/): datos de contacto y formulario de cotización",
+         f"- [Proyectos]({u}/proyectos/): portafolio de obras reales con fotos",
+         f"- [Comunas]({u}/comunas/): comunas de Santiago donde trabajamos",
+         "", "## Servicios", ""]
+    L += [f"- [{s['name']}]({u}/servicios/{s['slug']}/): {s['lead']}" for s in SERVICES]
+    L += ["", "## Comunas", ""]
+    L += [f"- [{c['name']}]({u}/comunas/{c['slug']}/): {SECTOR_TXT[c['sector']]} de Santiago, Provincia de {c['provincia']}" for c in COMUNAS]
+    L += ["", "## Proyectos", ""]
+    L += [f"- [{p['title']}]({u}/proyectos/{p['slug']}/): {p['text']}" for p in sorted(PROJECTS, key=lambda p: p["date"], reverse=True)]
+    return "\n".join(L) + "\n"
 
 def main():
     if os.path.exists(OUT): shutil.rmtree(OUT)
@@ -579,7 +769,9 @@ def main():
         for pth in PAGES: f.write(f"  <url><loc>{SITE['url']}{pth}</loc><lastmod>{TODAY}</lastmod></url>\n")
         f.write("</urlset>\n")
     with open(os.path.join(OUT, "robots.txt"), "w") as f:
-        f.write(f"User-agent: *\nAllow: /\nSitemap: {SITE['url']}/sitemap.xml\n")
+        f.write(ROBOTS)
+    with open(os.path.join(OUT, "llms.txt"), "w", encoding="utf-8") as f:
+        f.write(llms_txt())
     with open(os.path.join(OUT, "CNAME"), "w") as f: f.write("constructoraaragon.cl\n")
     open(os.path.join(OUT, ".nojekyll"), "w").close()
     print(len(PAGES), "páginas")
