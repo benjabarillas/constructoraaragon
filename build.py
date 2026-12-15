@@ -55,8 +55,12 @@ def srcset(name):
 
 # Ancho de cada foto en pantalla. En celular va algo menor al real: a 3x de densidad la diferencia
 # no se ve y la descarga baja a la mitad.
-SZ_TARJETA = "(max-width:560px) 66vw, (max-width:900px) 46vw, 30vw"
-SZ_MEDIA = "(max-width:860px) 66vw, 46vw"
+# El ancho pedido cuenta el recorte: una foto apaisada en un marco vertical necesita más píxeles que el ancho del marco
+# y en celulares 3x se pide la versión de 800 px (a ese tamaño la original no se distingue y pesa el doble).
+SZ_3X = "(max-width:560px) and (min-resolution:2.5dppx) 66vw, "
+SZ_TARJETA = SZ_3X + "(max-width:560px) 100vw, (max-width:900px) 48vw, 36vw"
+SZ_MEDIA = "(max-width:900px) 120vw, 56vw"   # foto vertical a todo el ancho
+SZ_PAR = "(max-width:900px) 66vw, 34vw"      # durante la obra / terminada
 SZ_FONDO = "(max-width:700px) 260px, 100vw"
 
 def img(name, alt, cls="", attrs="", lazy=True, sizes=SZ_MEDIA):
@@ -293,7 +297,7 @@ def servpanel(items, h="h3"):
     """items: (href, img, name, lead). Lista con vista previa fija al lado (sin imagen que siga al cursor)."""
     lis = "".join(f'''<li><a href="{u}" data-i="{i}">{miniatura(im, '', 'mini')}<span class="servlist__txt"><{h}>{e(n)}</{h}><p>{e(l)}</p></span><span class="flecha">{ICON_FLECHA}</span></a></li>''' for i, (u, im, n, l) in enumerate(items))
     on = ' class="on"'
-    prev = "".join(f'<img src="/img/{im}.webp" srcset="{srcset(im)}" sizes="36vw" alt="" {wh(im)} loading="lazy" decoding="async"{on if i == 0 else ""}>' for i, (h, im, n, l) in enumerate(items))
+    prev = "".join(f'<img src="/img/{im}.webp" srcset="{srcset(im)}" sizes="48vw" alt="" {wh(im)} loading="lazy" decoding="async"{on if i == 0 else ""}>' for i, (h, im, n, l) in enumerate(items))
     return f'<div class="servpanel"><ul class="servlist">{lis}</ul><div class="servprev" aria-hidden="true">{prev}</div></div>'
 
 def banda():
@@ -331,7 +335,7 @@ def build_home():
                f'<img src="/img/terraza-ampliacion-1.webp" alt="" {wh("terraza-ampliacion-1")} fetchpriority="high" decoding="async"></picture>')
     servlist = servpanel([(f"/servicios/{s['slug']}/", s['img'], s['name'], s['lead']) for s in SERVICES])
     dest = ["ampliacion-terraza-casa", "quincho-carbon-y-gas", "remodelacion-total-de-cocina", "ampliacion-quincho-madera-nativa", "enchape-de-ladrillo-departamento", "pintura-de-piscina"]
-    cards = "".join(pcard(P[s], sizes="(max-width:900px) 60vw, 38vw") for s in dest)
+    cards = "".join(pcard(P[s], sizes=SZ_3X + "(max-width:900px) 100vw, 50vw") for s in dest)
     pil = [("Compromiso", "Cumplimos lo que acordamos y trabajamos para alcanzar los objetivos de cada proyecto."),
            ("Calidad", "Buscamos buenos estándares de ejecución y cuidamos las terminaciones."),
            ("Planificación", "Una buena obra empieza con una correcta organización y coordinación."),
@@ -342,7 +346,7 @@ def build_home():
     gal = [("quincho-ampliacion-1", "ampliacion-quincho-madera-nativa"), ("cocina-isla-2", "remodelacion-total-de-cocina"), ("terraza-ampliacion-3", "ampliacion-terraza-casa"),
            ("enchape-ladrillo-1", "enchape-de-ladrillo-departamento"), ("quincho-carbon-gas-1", "quincho-carbon-y-gas"), ("piscina-3", "pintura-de-piscina"),
            ("quincho-terraza-interior-2", "ampliacion-quincho-madera-nativa"), ("piso-vinilico-3", "piso-vinilico-centro-kinesiologico"), ("bano-mueble", "remodelacion-de-bano")]
-    galeria = "".join(f'<a class="mos" href="/proyectos/{p}/">{img(i, "", sizes="(max-width:760px) 60vw, 40vw")}<span>{e(P[p]["title"])}</span></a>' for i, p in gal)
+    galeria = "".join(f'<a class="mos" href="/proyectos/{p}/">{img(i, "", sizes=(SZ_3X + "(max-width:760px) 92vw" if k % 3 == 0 else "(max-width:760px) 58vw") + ", 44vw")}<span>{e(P[p]["title"])}</span></a>' for k, (i, p) in enumerate(gal))
     tabs = "".join(f'<button role="tab" aria-selected="{"true" if c["slug"] == "las-condes" else "false"}" aria-controls="cm-{c["slug"]}" id="tb-{c["slug"]}">{e(c["name"])}</button>' for c in COMUNAS)
     otra_com = f'<a class="matriz__otra" href="{wa("Hola Constructora Aragón, quiero cotizar una obra en otra comuna: ")}" target="_blank" rel="noopener">Otra comuna</a>'
     paneles = "".join(f'''<div class="matriz__panel" role="tabpanel" id="cm-{c["slug"]}" aria-labelledby="tb-{c["slug"]}"{"" if c["slug"] == "las-condes" else " hidden"}>
@@ -394,8 +398,8 @@ def build_home():
 <section class="sec">
   <div class="wrap adbloque">
     <div class="pr">
-      <figure class="pr__a" data-reveal>{img(ad['before'], 'Casa durante la obra de ampliación')}<figcaption>Durante la obra</figcaption></figure>
-      <figure class="pr__b" data-reveal>{img(ad['after'], 'Terraza terminada')}<figcaption>Terminada</figcaption></figure>
+      <figure class="pr__a" data-reveal>{img(ad['before'], 'Casa durante la obra de ampliación', sizes=SZ_PAR)}<figcaption>Durante la obra</figcaption></figure>
+      <figure class="pr__b" data-reveal>{img(ad['after'], 'Terraza terminada', sizes=SZ_PAR)}<figcaption>Terminada</figcaption></figure>
     </div>
     <div>
       {rise("De la obra|a la terraza.")}
@@ -679,15 +683,15 @@ def build_proyectos():
         n = len(p["imgs"])
         # ancho de cada foto en escritorio según cuántas hay (ver .galeria en site.css)
         def foto(k, i):
-            ancho = "46vw" if n in (1, 2, 4) else "62vw" if k == 1 else "30vw"
-            return img(i, p["title"] if n == 1 else f"{p['title']}, foto {k} de {n}", sizes=f"(max-width:700px) 92vw, {ancho}")
+            ancho = "46vw" if n in (1, 2, 4) else "66vw" if k == 1 else "32vw"
+            return img(i, p["title"] if n == 1 else f"{p['title']}, foto {k} de {n}", sizes=f"{SZ_3X}(max-width:700px) 92vw, {ancho}")
         gal = "".join(f"<figure>{foto(k, i)}</figure>" for k, i in enumerate(p["imgs"], 1))
         ad = ""
         if p.get("before"):
             ad = f'''<section class="sec sec--gris"><div class="wrap adbloque">
   <div class="pr">
-      <figure class="pr__a" data-reveal>{img(p['before'], p['title'] + ' durante la obra')}<figcaption>Durante la obra</figcaption></figure>
-      <figure class="pr__b" data-reveal>{img(p['after'], p['title'] + ' terminado')}<figcaption>Terminado</figcaption></figure>
+      <figure class="pr__a" data-reveal>{img(p['before'], p['title'] + ' durante la obra', sizes=SZ_PAR)}<figcaption>Durante la obra</figcaption></figure>
+      <figure class="pr__b" data-reveal>{img(p['after'], p['title'] + ' terminado', sizes=SZ_PAR)}<figcaption>Terminado</figcaption></figure>
   </div>
   <div>{rise("Proceso y|resultado")}<p data-fade style="margin-top:20px">Cada etapa de la obra, desde el inicio hasta la entrega.</p></div>
 </div></section>'''
