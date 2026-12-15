@@ -120,10 +120,10 @@ def footer():
 <footer class="ftr">
   <div class="wrap">
     <div class="ftr__top">
-      <div><span class="placa placa--ftr"><img src="/assets/logo.svg?v={_v("logo.svg")}" alt="Constructora Aragón" width="66" height="38"></span><p style="color:rgba(255,255,255,.7);max-width:34ch">Construcción, remodelación y ampliación en Santiago.</p></div>
-      <div><h4>Servicios</h4><ul>{servs}</ul></div>
-      <div><h4>Comunas</h4><ul>{coms}<li><a href="/comunas/">Ver todas</a></li></ul></div>
-      <div><h4>Contacto</h4><ul>
+      <div class="ftr__marca"><span class="placa placa--ftr"><img src="/assets/logo.svg?v={_v("logo.svg")}" alt="Constructora Aragón" width="66" height="38"></span><p style="color:rgba(255,255,255,.7);max-width:34ch">Construcción, remodelación y ampliación en Santiago.</p></div>
+      <div class="ftr__serv"><h3>Servicios</h3><ul>{servs}</ul></div>
+      <div class="ftr__com"><h3>Comunas</h3><ul>{coms}<li><a href="/comunas/">Ver todas</a></li></ul></div>
+      <div class="ftr__cont"><h3>Contacto</h3><ul>
         <li><a href="{wa('Hola Constructora Aragón, quiero cotizar un proyecto.')}" target="_blank" rel="noopener">WhatsApp {SITE['phone_display']}</a></li>
         <li><a href="mailto:{SITE['email']}">{SITE['email']}</a></li>
         <li>{e(SITE['address'])}</li>
@@ -171,7 +171,7 @@ def migas(items):
     out = []
     for i, (n, u) in enumerate(items):
         out.append(f'<a href="{u}">{e(n)}</a>' if i < len(items) - 1 else f'<span aria-current="page">{e(n)}</span>')
-    return '<nav class="migas" aria-label="Ruta">' + '<span aria-hidden="true">/</span>'.join(out) + '</nav>'
+    return f'<nav class="migas{" migas--larga" if len(items) > 2 else ""}" aria-label="Ruta">' + '<span aria-hidden="true">/</span>'.join(out) + '</nav>'
 
 def _v(rel):
     return hashlib.md5(open(os.path.join(SRC, "assets", rel), "rb").read()).hexdigest()[:8]
@@ -458,7 +458,7 @@ def build_servicios():
 </div></section>
 <section class="sec sec--gris"><div class="wrap">
   <div class="sec__cab">{rise("Obras de|" + s["short"].lower())}<p class="lead" data-fade>Proyectos reales ejecutados por Constructora Aragón.</p></div>
-  <div class="grid-p">{gal}</div>
+  <div class="grid-p grid-p--carril">{gal}</div>
 </div></section>
 <section class="sec"><div class="wrap cols">
   <div>{rise("Preguntas|frecuentes")}</div>
@@ -521,7 +521,7 @@ def build_combos():
 </div></section>
 <section class="sec sec--gris"><div class="wrap">
   <div class="sec__cab">{rise("Obras de|referencia")}<p class="lead" data-fade>Trabajos reales de {e(s["short"].lower())} ejecutados por nuestro equipo en Santiago.</p></div>
-  <div class="grid-p">{gal}</div>
+  <div class="grid-p grid-p--carril">{gal}</div>
 </div></section>
 <section class="sec"><div class="wrap cols">
   <div>{rise("Preguntas|frecuentes")}</div>
@@ -651,7 +651,7 @@ def build_comunas():
     <div class="btns" style="margin-top:24px"><a class="btn btn--rojo" href="{cot}" target="_blank" rel="noopener">{ICON_WA}<span>Cotizar en {e(n)}</span></a></div></div>
 </div></section>
 <section class="sec sec--gris"><div class="wrap"><div class="sec__cab">{rise("Servicios en|" + n)}<p class="lead" data-fade>Elige el tipo de obra para ver el detalle en {e(n)}.</p></div>{rows}</div></section>
-<section class="sec sec--negro"><div class="wrap"><div class="sec__cab">{rise("Obras de|referencia")}<p class="lead" data-fade style="color:rgba(255,255,255,.8)">Trabajos reales de Constructora Aragón en Santiago, similares a los que se hacen en {e(c["mix"])}.</p></div><div class="grid-p">{obras}</div></div></section>
+<section class="sec sec--negro"><div class="wrap"><div class="sec__cab">{rise("Obras de|referencia")}<p class="lead" data-fade style="color:rgba(255,255,255,.8)">Trabajos reales de Constructora Aragón en Santiago, similares a los que se hacen en {e(c["mix"])}.</p></div><div class="grid-p grid-p--carril">{obras}</div></div></section>
 <section class="sec"><div class="wrap cols">
   <div>{rise("Preguntas|frecuentes")}</div>
   <div class="faq">{faq}</div>
@@ -700,7 +700,7 @@ def build_proyectos():
   <div class="galeria">{gal}</div>
 </div></section>
 {ad}
-<section class="sec"><div class="wrap"><div class="sec__cab">{rise("Más proyectos")}</div><div class="grid-p">{"".join(pcard(o, "pcard--claro") for o in otros)}</div></div></section>'''
+<section class="sec"><div class="wrap"><div class="sec__cab">{rise("Más proyectos")}</div><div class="grid-p grid-p--carril">{"".join(pcard(o, "pcard--claro") for o in otros)}</div></div></section>'''
         page(f"/proyectos/{p['slug']}/", titulo(f"{p['title']} | Proyectos Constructora Aragón", f"{p['title']} | Constructora Aragón", p["title"]),
              clip(p["text"] if len(p["text"]) >= 110 else p["text"] + " Obra de Constructora Aragón en Santiago, con fotos del proyecto."), body, og_img="p-"+p["slug"], ld=[ld_crumbs(crumbs)])
 

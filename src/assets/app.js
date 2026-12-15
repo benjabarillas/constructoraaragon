@@ -21,11 +21,14 @@
     if (!mb) return;
     mb.setAttribute('aria-expanded', open ? 'true' : 'false');
     mb.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
+    document.querySelectorAll('body > .sr, main, .cta, .ftr, .wa').forEach(function (x) { x.inert = open; });
+    if (window.__lenis) window.__lenis[open ? 'stop' : 'start']();
   }
   if (mb) mb.addEventListener('click', function () { menu(!document.body.classList.contains('menu-abierto')); });
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && document.body.classList.contains('menu-abierto')) { menu(false); if (mb) mb.focus(); }
   });
+  window.matchMedia('(min-width: 981px)').addEventListener('change', function (m) { if (m.matches) menu(false); });
   document.querySelectorAll('.hdr nav a').forEach(function (a) {
     a.addEventListener('click', function () { menu(false); });
   });
@@ -43,6 +46,17 @@
   }
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
+
+  /* ---------- WhatsApp flotante: fuera cuando ya hay un botón para cotizar en pantalla (solo se nota en celular) ---------- */
+  var flot = document.querySelector('.wa');
+  if (flot && 'IntersectionObserver' in window) {
+    var aLaVista = new Set();
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (x) { aLaVista[x.isIntersecting ? 'add' : 'delete'](x.target); });
+      flot.classList.toggle('wa--fuera', aLaVista.size > 0);
+    });
+    document.querySelectorAll('.hero .btns, .phero .btns, .form, .cta .btns').forEach(function (x) { io.observe(x); });
+  }
 
   /* ---------- Antes / después ---------- */
   document.querySelectorAll('.ad').forEach(function (el) {
@@ -176,6 +190,7 @@
   gsap.registerPlugin(ScrollTrigger);
   if (window.Lenis) {
     var lenis = new Lenis({ duration: 1.15, smoothWheel: true });
+    window.__lenis = lenis;
     lenis.on('scroll', ScrollTrigger.update);
     gsap.ticker.add(function (t) { lenis.raf(t * 1000); });
     gsap.ticker.lagSmoothing(0);
