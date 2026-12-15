@@ -672,12 +672,15 @@ def build_proyectos():
     projs = sorted(PROJECTS, key=lambda p: p["date"], reverse=True)
     cards = "".join(pcard(p, "pcard--claro") for p in projs)
     body = phero([("Inicio", "/"), ("Proyectos", "/proyectos/")], "Proyectos", "Obras ejecutadas por Constructora Aragón, con fotos del proceso y del resultado final.", "quincho-ampliacion-1", btns=False) + f'''
-<section class="sec"><div class="wrap"><div class="filtros" role="group" aria-label="Filtrar por tipo de obra">{filt}</div><div class="grid-p">{cards}</div></div></section>'''
+<section class="sec"><div class="wrap"><div class="filtros" role="group" aria-label="Filtrar por tipo de obra">{filt}</div><p class="oculto" role="status" id="filtro-estado"></p><div class="grid-p">{cards}</div></div></section>'''
     page("/proyectos/", "Proyectos y obras realizadas | Constructora Aragón", "Portafolio de obras de Constructora Aragón: ampliaciones, quinchos, cocinas, baños, pisos, pintura y oficinas en Santiago.", body,
          ld=[ld_crumbs([("Inicio", "/"), ("Proyectos", "/proyectos/")])], og_img="p-ampliacion-quincho-madera-nativa")
     for p in PROJECTS:
+        n = len(p["imgs"])
+        # ancho de cada foto en escritorio según cuántas hay (ver .galeria en site.css)
         def foto(k, i):
-            return img(i, f"{p['title']}, foto {k} de {len(p['imgs'])}", sizes="(max-width:700px) 66vw, " + ("62vw" if k == 1 else "30vw"))
+            ancho = "46vw" if n in (1, 2, 4) else "62vw" if k == 1 else "30vw"
+            return img(i, p["title"] if n == 1 else f"{p['title']}, foto {k} de {n}", sizes=f"(max-width:700px) 92vw, {ancho}")
         gal = "".join(f"<figure>{foto(k, i)}</figure>" for k, i in enumerate(p["imgs"], 1))
         ad = ""
         if p.get("before"):
@@ -692,13 +695,16 @@ def build_proyectos():
         rs = "".join(f'<li><a href="/servicios/{s["slug"]}/">{e(s["name"])}</a></li>' for s in rel_serv)
         otros = [x for x in sorted(PROJECTS, key=lambda q: q["date"], reverse=True) if x is not p][:3]
         crumbs = [("Inicio", "/"), ("Proyectos", "/proyectos/"), (p["title"], f"/proyectos/{p['slug']}/")]
+        ficha = f'''<dl class="ficha"><div><dt>Tipo de obra</dt><dd>{e(p['kind'])}</dd></div><div><dt>Publicado</dt><dd>{fecha(p['date']).capitalize()}</dd></div></dl>'''
+        rel = f'''<div><p class="muted" style="margin-top:0">Servicios relacionados</p><ul class="enlaces">{rs}</ul></div>''' if rs else ""
+        galeria = f'''<div class="galeria galeria--{n}">{gal}</div>'''
+        if n == 1:  # una sola foto: va al lado de los datos
+            obra = f'''<div class="cols obra-1"><div class="obra-1__datos">{ficha}{rel}</div>{galeria}</div>'''
+        else:
+            obra = f'''<div class="cols" style="margin-bottom:clamp(40px,5vw,72px)">{ficha}{rel}</div>{galeria}'''
         body = phero(crumbs, p["title"], p["text"], p["imgs"][0], btns=False, msg=f"Hola Constructora Aragón, vi el proyecto “{p['title']}” en su sitio web y quiero cotizar algo similar.") + f'''
 <section class="sec"><div class="wrap">
-  <div class="cols" style="margin-bottom:clamp(40px,5vw,72px)">
-    <dl class="ficha"><div><dt>Tipo de obra</dt><dd>{e(p['kind'])}</dd></div><div><dt>Publicado</dt><dd>{fecha(p['date']).capitalize()}</dd></div></dl>
-    <div><p class="muted" style="margin-top:0">Servicios relacionados</p><ul class="enlaces">{rs}</ul></div>
-  </div>
-  <div class="galeria">{gal}</div>
+  {obra}
 </div></section>
 {ad}
 <section class="sec"><div class="wrap"><div class="sec__cab">{rise("Más proyectos")}</div><div class="grid-p grid-p--carril">{"".join(pcard(o, "pcard--claro") for o in otros)}</div></div></section>'''

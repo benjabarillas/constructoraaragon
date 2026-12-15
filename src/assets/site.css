@@ -365,9 +365,15 @@ button[disabled]{cursor:wait}
 
 .galeria{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:clamp(10px,1.4vw,20px)}
 .galeria figure{margin:0;grid-column:span 4;overflow:hidden;background:#ddd;aspect-ratio:1}
-.galeria figure:nth-child(1){grid-column:span 8;grid-row:span 2;aspect-ratio:auto}
+.galeria figure:nth-child(1){grid-column:span 8;grid-row:span 2;aspect-ratio:1}
 .galeria img{width:100%;height:100%;object-fit:cover}
-@media (max-width:700px){.galeria figure,.galeria figure:nth-child(1){grid-column:span 12;grid-row:auto;aspect-ratio:4/3}}
+.galeria.galeria--2 figure,.galeria.galeria--4 figure{grid-column:span 6;grid-row:auto;aspect-ratio:1083/1031}
+.galeria.galeria--1 figure{grid-column:1/-1;grid-row:auto;aspect-ratio:auto}
+.galeria--1 img{height:auto}
+.obra-1__datos{display:grid;gap:40px;align-content:start}
+/* en celular, cada foto completa en su proporción */
+@media (max-width:700px){.galeria.galeria figure{grid-column:1/-1;grid-row:auto;aspect-ratio:auto}.galeria img{height:auto}}
+.oculto{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .ficha{display:grid;gap:0;border-top:2px solid var(--negro);margin:0}
 .ficha div{display:grid;grid-template-columns:140px 1fr;padding:14px 0;border-bottom:1px solid var(--linea)}
 .ficha dt{color:var(--acero)}.ficha dd{margin:0;font-weight:600}

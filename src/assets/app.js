@@ -118,13 +118,24 @@
 
   /* ---------- Filtros de proyectos ---------- */
   var filtros = document.querySelector('.filtros');
-  if (filtros) filtros.addEventListener('click', function (e) {
-    var b = e.target.closest('button'); if (!b) return;
-    filtros.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
-    var k = b.dataset.kind;
-    document.querySelectorAll('.grid-p .pcard').forEach(function (c) { c.hidden = !(k === 'todos' || c.dataset.kind === k); });
-    if (window.ScrollTrigger) ScrollTrigger.refresh();
-  });
+  if (filtros) {
+    var filtrar = function (b) {
+      var k = b.dataset.kind, n = 0;
+      filtros.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      document.querySelectorAll('.grid-p .pcard').forEach(function (c) { c.hidden = !(k === 'todos' || c.dataset.kind === k); if (!c.hidden) n++; });
+      if (window.ScrollTrigger) ScrollTrigger.refresh();
+      return n;
+    };
+    filtros.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      var n = filtrar(b), k = b.dataset.kind;
+      document.getElementById('filtro-estado').textContent = n + (n === 1 ? ' proyecto' : ' proyectos');
+      // El filtro queda en la dirección: al volver desde un proyecto se mantiene
+      history.replaceState(history.state, '', k === 'todos' ? location.pathname : '?tipo=' + encodeURIComponent(k));
+    });
+    var tipo = new URLSearchParams(location.search).get('tipo');
+    filtros.querySelectorAll('button').forEach(function (b) { if (tipo && b.dataset.kind === tipo) filtrar(b); });
+  }
 
   /* ---------- Formulario: copia por correo (FormSubmit) + WhatsApp ---------- */
   document.querySelectorAll('form[data-wa]').forEach(function (f) {
