@@ -111,12 +111,12 @@ def footer():
         <li><a href="{SITE['instagram']}" target="_blank" rel="noopener">Instagram @aragonconstructora</a></li>
       </ul></div>
     </div>
-    <div class="ftr__bajo"><span>© {date.today().year} Constructora Aragón</span><span>Santiago, Chile</span></div>
+    <div class="ftr__bajo"><span>© {date.today().year} Constructora Aragón · Desde {SITE['since']}</span><span>{e(SITE['legal_name'])}, RUT&nbsp;{SITE['rut']}</span><span>Santiago, Chile</span></div>
   </div>
 </footer>
 <a class="wa" href="{wa('Hola Constructora Aragón, quiero cotizar un proyecto.')}" target="_blank" rel="noopener" aria-label="Cotizar por WhatsApp">{ICON_WA}<span>Cotizar</span></a>'''
 
-QUIEN = (f"Constructora Aragón es una empresa constructora con oficina en {SITE['street']}, {SITE['locality']}, Santiago de Chile. "
+QUIEN = (f"Constructora Aragón es una empresa constructora fundada en {SITE['since']}, con oficina en {SITE['street']}, {SITE['locality']}, Santiago de Chile. "
          "Ejecuta ampliaciones, remodelación de cocinas y baños, quinchos, terrazas y pérgolas, pisos, pintura y remodelaciones integrales "
          "para casas, departamentos, oficinas y locales en comunas de la Región Metropolitana.")
 
@@ -127,7 +127,7 @@ def area(c):
 def ld_business():
     return {
         "@context": "https://schema.org", "@type": "GeneralContractor", "@id": SITE["url"] + "/#empresa",
-        "name": SITE["name"], "description": QUIEN, "url": SITE["url"] + "/", "image": SITE["url"] + "/img/terraza-ampliacion-1.webp",
+        "name": SITE["name"], "legalName": SITE["legal_name"], "taxID": SITE["rut"], "foundingDate": str(SITE["since"]), "description": QUIEN, "url": SITE["url"] + "/", "image": SITE["url"] + "/img/terraza-ampliacion-1.webp",
         "logo": SITE["url"] + "/apple-touch-icon.png", "telephone": SITE["phone"], "email": SITE["email"],
         "address": {"@type": "PostalAddress", "streetAddress": SITE["street"], "addressLocality": SITE["locality"], "addressRegion": SITE["region"], "postalCode": SITE["postal"], "addressCountry": "CL"},
         "areaServed": [area(c) for c in COMUNAS],
@@ -270,7 +270,7 @@ def servpanel(items):
     return f'<div class="servpanel"><ul class="servlist">{lis}</ul><div class="servprev" aria-hidden="true">{prev}</div></div>'
 
 def banda():
-    its = [("wa", "Cotización por WhatsApp", "Respuesta directa con quien ejecuta la obra"),
+    its = [("wa", "Cotización sin costo", "En todas las comunas, directo con quien ejecuta la obra"),
            ("plan", "Obras planificadas por etapas", "Partidas, materiales y plazos definidos desde el inicio"),
            ("obra", "Oficina en Las Condes", "Obras en distintas comunas de Santiago")]
     return '<section class="banda"><div class="wrap banda__in">' + "".join(f'<div class="banda__it" data-fade><span class="banda__ico">{ICONS[k]}</span><span><b>{t}</b><small>{s}</small></span></div>' for k, t, s in its) + '</div></section>'
@@ -292,7 +292,7 @@ HOME_FAQ = [
     ("¿Qué es Constructora Aragón?", QUIEN),
     ("¿Dónde está la oficina de Constructora Aragón?", f"En {SITE['address']}. Desde ahí coordinamos obras en {len(COMUNAS)} comunas de la Región Metropolitana. Contacto: WhatsApp {SITE['phone_display']} o {SITE['email']}."),
     ("¿En qué comunas trabajan?", "Tenemos oficina en Las Condes y ejecutamos obras en las comunas del Gran Santiago y alrededores: desde Las Condes, Vitacura, Lo Barnechea y Providencia hasta Maipú, La Florida, Puente Alto, San Bernardo, Colina y Chicureo, Lampa y Buin."),
-    ("¿Cómo pido una cotización?", "Escríbenos por WhatsApp al +56 9 8411 8639 o completa el formulario de contacto. Si puedes, envía fotos del lugar, medidas aproximadas y la comuna de la obra."),
+    ("¿Cómo pido una cotización?", "Escríbenos por WhatsApp al +56 9 8411 8639 o completa el formulario de contacto. Si puedes, envía fotos del lugar, medidas aproximadas y la comuna de la obra. La cotización es sin costo en todas las comunas donde trabajamos."),
     ("¿Trabajan con empresas?", "Sí. Además de casas y departamentos, ejecutamos remodelaciones y habilitaciones de oficinas y locales, como la remodelación del segundo piso de Heal Chile."),
     ("¿Qué tipo de obras hacen?", "Ampliaciones, remodelación de cocinas y baños, quinchos, terrazas y pérgolas, pisos y porcelanato, pintura y remodelaciones integrales."),
     ("¿Me ayudan con el permiso municipal?", "Te orientamos sobre el trámite ante la Dirección de Obras Municipales de tu comuna antes de empezar una ampliación."),
@@ -327,7 +327,7 @@ def build_home():
 <section class="hero">
   <div class="hero__mosaico" aria-hidden="true">{mosaico}</div>
   <div class="hero__cont">
-    <p class="hero__eyebrow" data-fade><span aria-hidden="true"></span>Constructora en Las Condes, Santiago</p>
+    <p class="hero__eyebrow" data-fade><span aria-hidden="true"></span>Constructora en Las Condes, Santiago. Desde&nbsp;{SITE['since']}</p>
     {rise("Construimos con compromiso.|Ejecutamos con excelencia.", "h1", "display")}
     <p class="hero__p" data-fade>Construcción, remodelación y ampliación de casas, departamentos y oficinas. Planificamos cada obra y la ejecutamos con atención a los detalles.</p>
     <div class="btns" data-fade><a class="btn btn--rojo" href="/contacto/#cotizar">Solicitar cotización</a><a class="btn btn--linea" href="/proyectos/"><span>Ver proyectos</span></a></div>
@@ -685,7 +685,7 @@ def build_nosotros():
            ("Transparencia", "Mantenemos una comunicación clara con nuestros clientes durante todo el trabajo."),
            ("Eficiencia", "Optimizamos recursos, tiempos y procesos constructivos.")]
     vals = "".join(f'<div data-fade><h3>{a}</h3><p>{b}</p></div>' for a, b in val)
-    body = phero([("Inicio", "/"), ("Nosotros", "/nosotros/")], "Somos|Constructora Aragón", "Una empresa del rubro de la construcción, dirigida por dos socios, enfocada en desarrollar y ejecutar proyectos con profesionalismo, compromiso y responsabilidad.", "terraza-obra-3", btns=False) + f'''
+    body = phero([("Inicio", "/"), ("Nosotros", "/nosotros/")], "Somos|Constructora Aragón", f"Una empresa del rubro de la construcción, dirigida por dos socios. Desde {SITE['since']} desarrollamos y ejecutamos proyectos con profesionalismo, compromiso y responsabilidad.", "terraza-obra-3", btns=False) + f'''
 <section class="sec"><div class="wrap intro">
   <div class="intro__txt">
     {rise("Una buena obra|empieza antes|de construir.")}
@@ -709,6 +709,7 @@ def build_contacto():
 <section class="sec" id="cotizar"><div class="wrap cotiza">
   <div>
     {rise("Solicitar|cotización")}
+    <p class="lead" data-fade style="margin-top:20px"><b>Cotización sin costo</b> en todas las comunas donde trabajamos.</p>
     <div class="cotiza__datos">
       <div><small>WhatsApp</small><a href="{wa('Hola Constructora Aragón, quiero cotizar un proyecto.')}" target="_blank" rel="noopener">{SITE['phone_display']}</a></div>
       <div><small>Correo</small><a href="mailto:{SITE['email']}">{SITE['email']}</a></div>
@@ -718,7 +719,7 @@ def build_contacto():
   </div>
   {form_html()}
 </div></section>'''
-    page("/contacto/", "Contacto y cotizaciones | Constructora Aragón", f"Solicita una cotización a Constructora Aragón por WhatsApp ({SITE['phone_display']}) o correo. Oficina en {SITE['address']}.", body,
+    page("/contacto/", "Contacto y cotizaciones | Constructora Aragón", f"Solicita una cotización sin costo a Constructora Aragón por WhatsApp ({SITE['phone_display']}) o correo. Oficina en {SITE['address']}.", body,
          ld=[ld_crumbs([("Inicio", "/"), ("Contacto", "/contacto/")]), ld_business()])
 
 def build_404():
@@ -736,11 +737,13 @@ ROBOTS = ("User-agent: *\nAllow: /\n\n# Buscadores y asistentes con IA\n"
 def llms_txt():
     u = SITE["url"]
     L = [f"# {SITE['name']}", "", f"> {QUIEN}", "",
+         f"- Razón social: {SITE['legal_name']}, RUT {SITE['rut']}",
+         f"- Desde: {SITE['since']}",
          f"- Oficina: {SITE['address']}, Región Metropolitana, Chile",
          f"- WhatsApp: {SITE['phone_display']} (https://wa.me/{SITE['phone'].lstrip('+')})",
          f"- Correo: {SITE['email']}",
          f"- Instagram: {SITE['instagram']}",
-         "- Cotización: por WhatsApp, correo o el formulario de contacto; se recomienda enviar fotos del lugar, medidas aproximadas y la comuna de la obra.",
+         "- Cotización sin costo en todas las comunas: por WhatsApp, correo o el formulario de contacto; se recomienda enviar fotos del lugar, medidas aproximadas y la comuna de la obra.",
          "", "## Páginas principales", "",
          f"- [Inicio]({u}/): presentación, servicios, proyectos destacados y preguntas frecuentes",
          f"- [Nosotros]({u}/nosotros/): misión, visión y valores de la empresa",

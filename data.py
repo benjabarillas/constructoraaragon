@@ -13,7 +13,9 @@ SITE = {
     "region": "Región Metropolitana",
     "postal": "7530303",
     "instagram": "https://www.instagram.com/aragonconstructora/",
-    "since": 2020,
+    "since": 2018,
+    "legal_name": "Constructora e Inmobiliaria Aragón Limitada",
+    "rut": "76.850.155-6",
 }
 
 # Obras reales publicadas en @aragonconstructora (fecha = publicación en Instagram)
