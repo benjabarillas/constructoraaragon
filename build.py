@@ -79,7 +79,7 @@ def header(path, claro=True):
     return f'''<header class="hdr{' hdr--claro' if claro else ''}">
   <div class="hdr__in">
     <a class="hdr__logo" href="/" aria-label="Constructora Aragón, inicio">
-      <img class="logo-osc" src="/assets/logo.svg?v={_v("logo.svg")}" alt="" width="66" height="38"><img class="logo-cla" src="/assets/logo-blanco.svg?v={_v("logo-blanco.svg")}" alt="" width="66" height="38">
+      <span class="placa"><img src="/assets/logo.svg?v={_v("logo.svg")}" alt="" width="66" height="38"></span>
       <b>Constructora<br>Aragón</b>
     </a>
     <button class="menu-btn" aria-label="Abrir menú" aria-expanded="false"><span></span><span></span><span></span></button>
@@ -101,7 +101,7 @@ def footer():
 <footer class="ftr">
   <div class="wrap">
     <div class="ftr__top">
-      <div><img src="/assets/logo-blanco.svg?v={_v("logo-blanco.svg")}" alt="Constructora Aragón" width="94" height="54"><p style="color:rgba(255,255,255,.7);max-width:34ch">Construcción, remodelación y ampliación en Santiago.</p></div>
+      <div><span class="placa placa--ftr"><img src="/assets/logo.svg?v={_v("logo.svg")}" alt="Constructora Aragón" width="66" height="38"></span><p style="color:rgba(255,255,255,.7);max-width:34ch">Construcción, remodelación y ampliación en Santiago.</p></div>
       <div><h4>Servicios</h4><ul>{servs}</ul></div>
       <div><h4>Comunas</h4><ul>{coms}<li><a href="/comunas/">Ver todas</a></li></ul></div>
       <div><h4>Contacto</h4><ul>

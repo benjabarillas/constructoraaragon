@@ -6,7 +6,7 @@ Sitio web de Constructora Aragón. Sitio estático generado con Python y publica
 - Servicios, comunas y proyectos: `data.py`
 - Estilos: `src/assets/site.css` · Animaciones: `src/assets/app.js`
 - Fotos: `src/img/` (WebP)
-- Logo: original en `logo-original.jpeg`; versiones del sitio en `src/assets/logo.svg` (fondo claro) y `src/assets/logo-blanco.svg` (fondo oscuro)
+- Logo: original en `logo-original.jpeg`; versión del sitio en `src/assets/logo.svg`. Siempre a color (C negra, A roja); sobre fondos oscuros va en una placa blanca (`.placa`)
 
 ## Publicar cambios
 ```
