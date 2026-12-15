@@ -22,7 +22,7 @@ def contenido(commit, ruta):
     cuerpo = re.search(r"<main.*?</main>", t, re.S)
     # texto, enlaces y fotos; sin clases, estilos ni versiones de archivos
     c = re.sub(r"<svg.*?</svg>", "", cuerpo.group() if cuerpo else "", flags=re.S)
-    datos = re.findall(r'\b(?:href|src|alt)="([^"]*)"', c)
+    datos = [d for d in re.findall(r'\b(?:href|src|alt)="([^"]*)"', c) if "wa.me/" not in d]
     return cabeza, datos, " ".join(re.sub(r"<[^>]+>", " ", c).split())
 
 def cambiadas(desde):

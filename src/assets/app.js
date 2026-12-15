@@ -47,13 +47,14 @@
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
 
-  /* ---------- WhatsApp flotante: fuera cuando ya hay un botón para cotizar en pantalla (solo se nota en celular) ---------- */
+  /* ---------- WhatsApp flotante: fuera cuando ya hay un botón para cotizar en pantalla ---------- */
   var flot = document.querySelector('.wa');
   if (flot && 'IntersectionObserver' in window) {
     var aLaVista = new Set();
     var io = new IntersectionObserver(function (es) {
       es.forEach(function (x) { aLaVista[x.isIntersecting ? 'add' : 'delete'](x.target); });
       flot.classList.toggle('wa--fuera', aLaVista.size > 0);
+      flot.classList.toggle('wa--form', Array.from(aLaVista).some(function (x) { return x.matches('.form'); }));
     });
     document.querySelectorAll('.hero .btns, .phero .btns, .form, .cta .btns').forEach(function (x) { io.observe(x); });
   }
@@ -129,6 +130,24 @@
   document.querySelectorAll('form[data-wa]').forEach(function (f) {
     var err = f.querySelector('.form__error');
     var ok = f.querySelector('.form__ok');
+    var pieErr = err && err.nextElementSibling;
+    function limpiar() {
+      f.querySelectorAll('[aria-invalid]').forEach(function (x) {
+        x.removeAttribute('aria-invalid');
+        var d = (x.getAttribute('aria-describedby') || '').split(' ').filter(function (i) { return i && i !== err.id; }).join(' ');
+        if (d) x.setAttribute('aria-describedby', d); else x.removeAttribute('aria-describedby');
+      });
+      if (err) { err.classList.remove('on'); f.insertBefore(err, pieErr); }
+    }
+    // El aviso aparece junto al campo que hay que corregir y se va al empezar a escribir
+    function falta(campo, texto) {
+      campo.setAttribute('aria-invalid', 'true');
+      campo.setAttribute('aria-describedby', ((campo.getAttribute('aria-describedby') || '') + ' ' + err.id).trim());
+      campo.parentNode.appendChild(err);
+      err.textContent = texto; err.classList.add('on');
+      campo.focus();
+    }
+    f.addEventListener('input', function (e) { if (e.target.getAttribute('aria-invalid')) limpiar(); });
     f.addEventListener('submit', function (e) {
       e.preventDefault();
       var d = new FormData(f);
@@ -136,27 +155,30 @@
       var nombre = (d.get('nombre') || '').trim();
       var tel = (d.get('telefono') || '').trim();
       var correo = (d.get('correo') || '').trim();
-      f.querySelectorAll('[aria-invalid]').forEach(function (x) { x.removeAttribute('aria-invalid'); });
-      if (!nombre || (!tel && !correo)) {
-        var falta = !nombre ? [f.elements.nombre] : [f.elements.telefono, f.elements.correo];
-        falta.forEach(function (x) { if (x) { x.setAttribute('aria-invalid', 'true'); if (err && err.id) x.setAttribute('aria-describedby', ((x.getAttribute('aria-describedby') || '').replace(err.id, '') + ' ' + err.id).trim()); } });
-        if (err) { err.textContent = !nombre ? 'Escribe tu nombre para poder responderte.' : 'Déjanos un teléfono o un correo para poder responderte.'; err.classList.add('on'); }
-        if (falta[0]) falta[0].focus();
-        return;
-      }
-      if (err) err.classList.remove('on');
+      var porWA = !(e.submitter && e.submitter.dataset.via === 'correo');
+      limpiar();
+      if (ok) ok.classList.remove('on');
+      // Por WhatsApp basta el nombre: el chat ya muestra el número del cliente
+      if (!nombre) return falta(f.elements.nombre, 'Escribe tu nombre para poder responderte.');
+      if (tel && tel.replace(/\D/g, '').length < 8) return falta(f.elements.telefono, 'Revisa el teléfono: faltan dígitos. Ejemplo: +56 9 1234 5678.');
+      if (correo && !f.elements.correo.checkValidity()) return falta(f.elements.correo, 'Revisa el correo. Ejemplo: nombre@gmail.com.');
+      if (!porWA && !tel && !correo) return falta(f.elements.telefono, 'Déjanos un teléfono o un correo para poder responderte.');
       var datos = { 'Nombre': nombre, 'Empresa': d.get('empresa'), 'Tipo de proyecto': d.getAll('tipo').join(', '), 'Comuna': d.get('comuna'), 'Teléfono': tel, 'Correo': correo, 'Mensaje': d.get('mensaje'), 'Página': location.href };
       var lineas = ['Hola Constructora Aragón, quiero solicitar una cotización.', ''];
       Object.keys(datos).forEach(function (k) { if (k !== 'Página' && datos[k] && String(datos[k]).trim()) lineas.push(k + ': ' + String(datos[k]).trim()); });
-      var porWA = !(e.submitter && e.submitter.dataset.via === 'correo');
       // WhatsApp se abre primero (dentro del clic) para que el navegador no lo bloquee
-      if (porWA) window.open('https://wa.me/' + f.dataset.wa + '?text=' + encodeURIComponent(lineas.join('\n')), '_blank', 'noopener');
+      if (porWA) {
+        var chat = 'https://wa.me/' + f.dataset.wa + '?text=' + encodeURIComponent(lineas.join('\n'));
+        window.open(chat, '_blank', 'noopener');
+        if (ok) { ok.innerHTML = 'Tu solicitud quedó lista en WhatsApp: solo falta que presiones enviar en el chat. <a href="' + chat + '" target="_blank" rel="noopener">¿No se abrió? Ábrelo aquí</a>.'; ok.classList.add('on'); }
+      }
       // Copia automática al correo de la empresa
       var payload = { _subject: '🏗️ Nueva cotización: ' + nombre + (datos['Comuna'] ? ' – ' + datos['Comuna'] : '') + (datos['Tipo de proyecto'] ? ' – ' + datos['Tipo de proyecto'] : ''), _template: 'table', _captcha: 'false' };
       Object.keys(datos).forEach(function (k) { if (datos[k] && String(datos[k]).trim()) payload[k] = String(datos[k]).trim(); });
       var dig = tel.replace(/\D/g, '');
       if (dig.length === 9 && dig.charAt(0) === '9') dig = '56' + dig;
       if (dig.length >= 11) payload['Responder por WhatsApp'] = 'https://wa.me/' + dig + '?text=' + encodeURIComponent('Hola ' + nombre + ', te escribimos de Constructora Aragón por tu solicitud de cotización.');
+      if (!tel && !correo) payload['Contacto'] = 'No dejó teléfono ni correo. Responde en el chat de WhatsApp.';
       payload['Enviado por'] = porWA ? 'Botón WhatsApp (el cliente abrió el chat)' : 'Botón correo';
       if (correo) {
         payload._replyto = correo;
@@ -168,7 +190,6 @@
       if (porWA) { envio.catch(function () {}); return; }
       var btn = e.submitter, txtBtn = btn ? btn.innerHTML : '';
       if (btn) { btn.disabled = true; btn.classList.add('btn--cargando'); btn.innerHTML = '<span>Enviando…</span>'; }
-      if (err) err.classList.remove('on');
       envio.then(function () {
         var panel = document.createElement('div');
         panel.className = 'form__exito'; panel.setAttribute('role', 'status'); panel.tabIndex = -1;

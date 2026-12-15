@@ -106,14 +106,14 @@ def header(path, claro=True):
   </div>
 </header>'''
 
-def footer():
+def footer(msg):
     servs = "".join(f'<li><a href="/servicios/{s["slug"]}/">{e(s["name"])}</a></li>' for s in SERVICES)
     coms = "".join(f'<li><a href="/comunas/{c["slug"]}/">{e(c["name"])}</a></li>' for c in DESTACADAS)
     return f'''<section class="cta">
   <div class="wrap">
     {rise("¿Tienes un proyecto|en mente?", "h2")}
     <p data-fade>Conversemos sobre lo que necesitas. Cuéntanos tu proyecto por WhatsApp o con el formulario y te respondemos con una cotización.</p>
-    <div class="btns" data-fade><a class="btn btn--blanco" href="{wa('Hola Constructora Aragón, quiero cotizar un proyecto.')}" target="_blank" rel="noopener">{ICON_WA}<span>Cotizar por WhatsApp</span></a><a class="btn btn--linea" href="/contacto/#cotizar"><span>Solicitar cotización</span></a></div>
+    <div class="btns" data-fade><a class="btn btn--blanco" href="{wa(msg)}" target="_blank" rel="noopener">{ICON_WA}<span>Cotizar por WhatsApp</span></a><a class="btn btn--linea" href="/contacto/#cotizar"><span>Solicitar cotización</span></a></div>
     {cota("Constructora Aragón")}
   </div>
 </section>
@@ -134,7 +134,7 @@ def footer():
     <div class="ftr__bajo"><span>© {date.today().year} Constructora Aragón · Desde {SITE['since']}</span><span>{e(SITE['legal_name'])}, RUT&nbsp;{SITE['rut']}</span><span>Santiago, Chile</span></div>
   </div>
 </footer>
-<a class="wa" href="{wa('Hola Constructora Aragón, quiero cotizar un proyecto.')}" target="_blank" rel="noopener" aria-label="Cotizar por WhatsApp">{ICON_WA}<span>Cotizar</span></a>'''
+<a class="wa" href="{wa(msg)}" target="_blank" rel="noopener" aria-label="Cotizar por WhatsApp">{ICON_WA}<span>Cotizar</span></a>'''
 
 QUIEN = (f"Constructora Aragón es una empresa constructora fundada en {SITE['since']}, con oficina en {SITE['street']}, {SITE['locality']}, Santiago de Chile. "
          "Ejecuta ampliaciones, remodelación de cocinas y baños, quinchos, terrazas y pérgolas, pisos, pintura y remodelaciones integrales "
@@ -177,7 +177,7 @@ def _v(rel):
     return hashlib.md5(open(os.path.join(SRC, "assets", rel), "rb").read()).hexdigest()[:8]
 
 def page(path, title, desc, body, og_img="default", ld=None, claro=True, preload="", indexar=True):
-    preload = preload or HERO["bg"]; HERO["bg"] = ""
+    preload = preload or HERO["bg"]; msg = HERO["msg"]; HERO.update(bg="", msg=MSG)
     if path == "/":
         preload = (f'<link rel="preload" as="image" href="/img/{preload}-m.webp" media="{HERO_MOVIL}" fetchpriority="high">'
                    f'<link rel="preload" as="image" href="/img/{preload}.webp" media="not all and {HERO_MOVIL}" fetchpriority="high">')
@@ -218,7 +218,7 @@ def page(path, title, desc, body, og_img="default", ld=None, claro=True, preload
 <main id="contenido">
 {body}
 </main>
-{footer()}
+{footer(msg)}
 <script src="/assets/vendor/gsap.min.js" defer></script>
 <script src="/assets/vendor/ScrollTrigger.min.js" defer></script>
 <script src="/assets/vendor/lenis.min.js" defer></script>
@@ -243,12 +243,13 @@ def pcard(p, cls="", sizes=SZ_TARJETA):
 </a>'''
 
 HERO_MOVIL = "(max-width:560px)"
-HERO = {"bg": ""}  # imagen de fondo del último phero: se precarga (es el LCP de las páginas interiores)
+MSG = "Hola Constructora Aragón, quiero cotizar un proyecto."
+HERO = {"bg": "", "msg": MSG}  # del último phero: foto de fondo (se precarga) y mensaje de WhatsApp de la página
 
-def phero(path_items, title_lines, lead, bg, btns=True, extra=""):
-    HERO["bg"] = bg
+def phero(path_items, title_lines, lead, bg, btns=True, extra="", msg=MSG):
+    HERO.update(bg=bg, msg=msg)
     t = rise(title_lines, "h1")
-    b = f'<div class="btns" data-fade><a class="btn btn--rojo" href="{wa("Hola Constructora Aragón, quiero cotizar: " + title_lines.replace("|", " "))}" target="_blank" rel="noopener">{ICON_WA}<span>Cotizar por WhatsApp</span></a><a class="btn btn--linea" href="/proyectos/"><span>Ver proyectos</span></a></div>' if btns else ""
+    b = f'<div class="btns" data-fade><a class="btn btn--rojo" href="{wa(msg)}" target="_blank" rel="noopener">{ICON_WA}<span>Cotizar por WhatsApp</span></a><a class="btn btn--linea" href="/proyectos/"><span>Ver proyectos</span></a></div>' if btns else ""
     return f'''<section class="phero">
   <div class="phero__fondo">{img(bg, "", lazy=False, sizes=SZ_FONDO)}</div>
   <div class="wrap">
@@ -263,13 +264,13 @@ def form_html(pre_tipo=None, pre_comuna=None):
     tipos = "".join(f'<label><input type="checkbox" name="tipo" value="{e(s["name"])}"{" checked" if pre_tipo == s["slug"] else ""}><span>{e(s["short"])}</span></label>' for s in SERVICES) + '<label><input type="checkbox" name="tipo" value="Otro"><span>Otro</span></label>'
     coms = '<option value="">Selecciona tu comuna</option>' + "".join(f'<option{" selected" if pre_comuna == c["slug"] else ""}>{e(c["name"])}</option>' for c in COMUNAS) + '<option>Otra comuna</option>'
     return f'''<form class="form" data-wa="{SITE['phone'].lstrip('+')}" data-mail="{SITE['email']}" data-fs="771079f0c7a9f716b30f0042b397f826" novalidate>
-  <div class="campo"><label for="f-nombre">Nombre <em>(obligatorio)</em></label><input id="f-nombre" name="nombre" autocomplete="name" required></div>
-  <div class="campo"><label for="f-empresa">Empresa <em>(opcional)</em></label><input id="f-empresa" name="empresa" autocomplete="organization"></div>
-  <p class="form__nota" id="f-nota">Déjanos al menos un teléfono o un correo para responderte.</p>
+  <div class="campo campo--full"><label for="f-nombre">Nombre <em>(obligatorio)</em></label><input id="f-nombre" name="nombre" autocomplete="name" autocapitalize="words" required></div>
+  <p class="form__nota" id="f-nota">Por WhatsApp basta con tu nombre. Para enviar por correo, déjanos un teléfono o un correo donde responderte.</p>
   <div class="campo"><label for="f-tel">Teléfono</label><input id="f-tel" name="telefono" type="tel" autocomplete="tel" placeholder="+56 9 XXXX XXXX" aria-describedby="f-nota"></div>
   <div class="campo"><label for="f-correo">Correo</label><input id="f-correo" name="correo" type="email" autocomplete="email" spellcheck="false" aria-describedby="f-nota"></div>
-  <fieldset class="campo campo--full" style="border:0;padding:0;margin:0"><legend style="font-weight:600;font-size:15px;margin-bottom:8px">Tipo de proyecto</legend><div class="tipos">{tipos}</div></fieldset>
-  <div class="campo campo--full"><label for="f-comuna">Comuna de la obra</label><select id="f-comuna" name="comuna">{coms}</select></div>
+  <fieldset class="campo campo--full"><legend>Tipo de proyecto</legend><div class="tipos">{tipos}</div></fieldset>
+  <div class="campo"><label for="f-comuna">Comuna de la obra</label><select id="f-comuna" name="comuna">{coms}</select></div>
+  <div class="campo"><label for="f-empresa">Empresa <em>(opcional)</em></label><input id="f-empresa" name="empresa" autocomplete="organization"></div>
   <div class="campo campo--full"><label for="f-msg">Cuéntanos tu proyecto</label><textarea id="f-msg" name="mensaje" placeholder="Qué quieres hacer, medidas aproximadas, plazos…"></textarea></div>
   <input type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
   <p class="form__error" id="f-error" role="alert"></p>
@@ -450,7 +451,7 @@ def build_servicios():
         coms = "".join(f'<li><a href="/servicios/{s["slug"]}/{c["slug"]}/"><span class="sr">{e(s["short"])} en </span>{e(c["name"])}</a></li>' for c in COMUNAS) + f'<li><a href="{wa("Hola Constructora Aragón, quiero cotizar " + s["name"].lower() + " en otra comuna: ")}" target="_blank" rel="noopener">Otra comuna</a></li>'
         inc = "".join(f"<li>{e(i)}</li>" for i in s["includes"])
         otros = "".join(f'<li><a href="/servicios/{o["slug"]}/">{e(o["name"])}</a></li>' for o in SERVICES if o is not s)
-        body = phero([("Inicio", "/"), ("Servicios", "/servicios/"), (s["name"], f"/servicios/{s['slug']}/")], s["name"], s["lead"], s["img"]) + f'''
+        body = phero([("Inicio", "/"), ("Servicios", "/servicios/"), (s["name"], f"/servicios/{s['slug']}/")], s["name"], s["lead"], s["img"], msg=f"Hola Constructora Aragón, quiero cotizar: {s['name']}.") + f'''
 <section class="sec"><div class="wrap cols">
   <div class="prosa">{rise("Qué incluye")}<div style="height:28px"></div><ul class="check">{inc}</ul>
     <p style="margin-top:28px" class="muted">El alcance final se define en la cotización según tu proyecto.</p></div>
@@ -513,7 +514,7 @@ def build_combos():
             path = f"/servicios/{s['slug']}/{c['slug']}/"
             crumbs = [("Inicio", "/"), ("Servicios", "/servicios/"), (s["name"], f"/servicios/{s['slug']}/"), (c["name"], path)]
             title_h1 = f"{s['name']}|en {c['name']}"
-            body = phero(crumbs, title_h1, intro, s["img"]) + f'''
+            body = phero(crumbs, title_h1, intro, s["img"], msg=f"Hola Constructora Aragón, quiero cotizar: {s['name']} en {c['name']}.") + f'''
 <section class="sec"><div class="wrap cols">
   <div class="prosa">{rise("Qué incluye")}<div style="height:28px"></div><ul class="check">{inc}</ul></div>
   <div>{cota(c["name"])}<p style="margin-top:24px" class="muted">Oficina en {e(SITE["address"])}. Atendemos obras en {e(c["name"])} ({SECTOR_TXT[c["sector"]]} de Santiago) y comunas cercanas.</p>
@@ -641,7 +642,7 @@ def build_comunas():
                 + (f". Sectores como {lista_y(c['sectors'][:3])}." if c['sectors'] else "."))
         cot = wa(f"Hola Constructora Aragón, quiero cotizar una obra en {n}.")
         obras = "".join(pcard(P[x]) for x in pf["obras"])
-        body = phero(crumbs, f"Constructora en|{n}", e(lead), pf["img"]) + f'''
+        body = phero(crumbs, f"Constructora en|{n}", e(lead), pf["img"], msg=f"Hola Constructora Aragón, quiero cotizar una obra en {n}.") + f'''
 <section class="sec"><div class="wrap cols">
   <div class="prosa">{rise("Obras en|" + n)}<div style="height:28px"></div>
     <p>{e(comuna_quien(c))}</p>
@@ -691,7 +692,7 @@ def build_proyectos():
         rs = "".join(f'<li><a href="/servicios/{s["slug"]}/">{e(s["name"])}</a></li>' for s in rel_serv)
         otros = [x for x in sorted(PROJECTS, key=lambda q: q["date"], reverse=True) if x is not p][:3]
         crumbs = [("Inicio", "/"), ("Proyectos", "/proyectos/"), (p["title"], f"/proyectos/{p['slug']}/")]
-        body = phero(crumbs, p["title"], p["text"], p["imgs"][0], btns=False) + f'''
+        body = phero(crumbs, p["title"], p["text"], p["imgs"][0], btns=False, msg=f"Hola Constructora Aragón, vi el proyecto “{p['title']}” en su sitio web y quiero cotizar algo similar.") + f'''
 <section class="sec"><div class="wrap">
   <div class="cols" style="margin-bottom:clamp(40px,5vw,72px)">
     <dl class="ficha"><div><dt>Tipo de obra</dt><dd>{e(p['kind'])}</dd></div><div><dt>Publicado</dt><dd>{fecha(p['date']).capitalize()}</dd></div></dl>
@@ -733,20 +734,20 @@ def build_nosotros():
 
 # ---------------------------------------------------------------- Contacto
 def build_contacto():
-    body = phero([("Inicio", "/"), ("Contacto", "/contacto/")], "Contacto", "Cuéntanos tu proyecto y te respondemos con una cotización.", "quincho-carbon-gas-1", btns=False) + f'''
+    body = phero([("Inicio", "/"), ("Contacto", "/contacto/")], "Contacto", "Cuéntanos tu proyecto y te respondemos con una cotización.", "quincho-carbon-gas-1", btns=False, extra=f'<div class="btns" data-fade><a class="btn btn--rojo" href="{wa(MSG)}" target="_blank" rel="noopener">{ICON_WA}<span>Cotizar por WhatsApp</span></a></div>') + f'''
 <section class="sec" id="cotizar"><div class="wrap cotiza">
   <div>
     {rise("Solicitar|cotización")}
     <p class="lead" data-fade style="margin-top:20px"><b>Cotización sin costo</b> en todas las comunas donde trabajamos.</p>
-    <div class="cotiza__datos">
+  </div>
+  {form_html()}
+  <div class="cotiza__datos">
       <div><small>WhatsApp</small><a href="{wa('Hola Constructora Aragón, quiero cotizar un proyecto.')}" target="_blank" rel="noopener">{SITE['phone_display']}</a></div>
       <div><small>Correo</small><a href="mailto:{SITE['email']}">{SITE['email']}</a></div>
       <div><small>Dirección</small>{e(SITE['address'])}</div>
       <div><small>Horario de atención</small>{e(SITE['hours'])}<br>{e(SITE['hours_closed'])}</div>
       <div><small>Instagram</small><a href="{SITE['instagram']}" target="_blank" rel="noopener">@aragonconstructora</a></div>
-    </div>
   </div>
-  {form_html()}
 </div></section>'''
     page("/contacto/", "Contacto y cotizaciones | Constructora Aragón", f"Solicita una cotización sin costo a Constructora Aragón por WhatsApp ({SITE['phone_display']}) o correo. Oficina en {SITE['address']}.", body,
          ld=[ld_crumbs([("Inicio", "/"), ("Contacto", "/contacto/")]), ld_business()])
