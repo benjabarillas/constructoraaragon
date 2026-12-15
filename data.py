@@ -16,6 +16,9 @@ SITE = {
     "since": 2018,
     "legal_name": "Constructora e Inmobiliaria Aragón Limitada",
     "rut": "76.850.155-6",
+    "hours": "Lunes a viernes, 08:00 a 18:00",
+    "hours_closed": "Sábado y domingo cerrado",
+    "opens": "08:00", "closes": "18:00",  # lunes a viernes (schema)
 }
 
 # Obras reales publicadas en @aragonconstructora (fecha = publicación en Instagram)

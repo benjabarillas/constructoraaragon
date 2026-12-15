@@ -79,7 +79,7 @@ def header(path, claro=True):
     return f'''<header class="hdr{' hdr--claro' if claro else ''}">
   <div class="hdr__in">
     <a class="hdr__logo" href="/" aria-label="Constructora Aragón, inicio">
-      <img class="logo-osc" src="/assets/logo.svg" alt="" width="66" height="38"><img class="logo-cla" src="/assets/logo-blanco.svg" alt="" width="66" height="38">
+      <img class="logo-osc" src="/assets/logo.svg?v={_v("logo.svg")}" alt="" width="66" height="38"><img class="logo-cla" src="/assets/logo-blanco.svg?v={_v("logo-blanco.svg")}" alt="" width="66" height="38">
       <b>Constructora<br>Aragón</b>
     </a>
     <button class="menu-btn" aria-label="Abrir menú" aria-expanded="false"><span></span><span></span><span></span></button>
@@ -101,13 +101,14 @@ def footer():
 <footer class="ftr">
   <div class="wrap">
     <div class="ftr__top">
-      <div><img src="/assets/logo-blanco.svg" alt="Constructora Aragón" width="94" height="54"><p style="color:rgba(255,255,255,.7);max-width:34ch">Construcción, remodelación y ampliación en Santiago.</p></div>
+      <div><img src="/assets/logo-blanco.svg?v={_v("logo-blanco.svg")}" alt="Constructora Aragón" width="94" height="54"><p style="color:rgba(255,255,255,.7);max-width:34ch">Construcción, remodelación y ampliación en Santiago.</p></div>
       <div><h4>Servicios</h4><ul>{servs}</ul></div>
       <div><h4>Comunas</h4><ul>{coms}<li><a href="/comunas/">Ver todas</a></li></ul></div>
       <div><h4>Contacto</h4><ul>
         <li><a href="{wa('Hola Constructora Aragón, quiero cotizar un proyecto.')}" target="_blank" rel="noopener">WhatsApp {SITE['phone_display']}</a></li>
         <li><a href="mailto:{SITE['email']}">{SITE['email']}</a></li>
         <li>{e(SITE['address'])}</li>
+        <li>{e(SITE['hours'])}</li>
         <li><a href="{SITE['instagram']}" target="_blank" rel="noopener">Instagram @aragonconstructora</a></li>
       </ul></div>
     </div>
@@ -130,6 +131,7 @@ def ld_business():
         "name": SITE["name"], "legalName": SITE["legal_name"], "taxID": SITE["rut"], "foundingDate": str(SITE["since"]), "description": QUIEN, "url": SITE["url"] + "/", "image": SITE["url"] + "/img/terraza-ampliacion-1.webp",
         "logo": SITE["url"] + "/apple-touch-icon.png", "telephone": SITE["phone"], "email": SITE["email"],
         "address": {"@type": "PostalAddress", "streetAddress": SITE["street"], "addressLocality": SITE["locality"], "addressRegion": SITE["region"], "postalCode": SITE["postal"], "addressCountry": "CL"},
+        "openingHoursSpecification": [{"@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], "opens": SITE["opens"], "closes": SITE["closes"]}],
         "areaServed": [area(c) for c in COMUNAS],
         "sameAs": [SITE["instagram"]],
         "contactPoint": {"@type": "ContactPoint", "contactType": "customer service", "telephone": SITE["phone"], "email": SITE["email"], "areaServed": "CL", "availableLanguage": "es"},
@@ -182,7 +184,7 @@ def page(path, title, desc, body, og_img="default", ld=None, claro=True, preload
 <meta name="robots" content="{robots}">
 <meta name="geo.region" content="CL-RM"><meta name="geo.placename" content="Las Condes, Santiago">
 <meta name="theme-color" content="#111111">
-<link rel="icon" href="/assets/logo.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">{preload}
+<link rel="icon" href="/assets/favicon.svg?v={_v("favicon.svg")}" type="image/svg+xml"><link rel="icon" href="/favicon-32.png?v={_v("../favicon-32.png")}" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v={_v("../apple-touch-icon.png")}">{preload}
 <link rel="preload" href="/assets/fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css?v={_v("site.css")}">
 {lds}
@@ -714,6 +716,7 @@ def build_contacto():
       <div><small>WhatsApp</small><a href="{wa('Hola Constructora Aragón, quiero cotizar un proyecto.')}" target="_blank" rel="noopener">{SITE['phone_display']}</a></div>
       <div><small>Correo</small><a href="mailto:{SITE['email']}">{SITE['email']}</a></div>
       <div><small>Dirección</small>{e(SITE['address'])}</div>
+      <div><small>Horario de atención</small>{e(SITE['hours'])}<br>{e(SITE['hours_closed'])}</div>
       <div><small>Instagram</small><a href="{SITE['instagram']}" target="_blank" rel="noopener">@aragonconstructora</a></div>
     </div>
   </div>
@@ -740,6 +743,7 @@ def llms_txt():
          f"- Razón social: {SITE['legal_name']}, RUT {SITE['rut']}",
          f"- Desde: {SITE['since']}",
          f"- Oficina: {SITE['address']}, Región Metropolitana, Chile",
+         f"- Horario de atención: {SITE['hours']} ({SITE['hours_closed'].lower()})",
          f"- WhatsApp: {SITE['phone_display']} (https://wa.me/{SITE['phone'].lstrip('+')})",
          f"- Correo: {SITE['email']}",
          f"- Instagram: {SITE['instagram']}",
