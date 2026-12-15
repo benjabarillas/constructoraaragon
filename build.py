@@ -235,11 +235,11 @@ def page(path, title, desc, body, og_img="default", ld=None, claro=True, preload
 
 PAGES = []
 
-def pcard(p, cls="", sizes=SZ_TARJETA):
+def pcard(p, cls="", sizes=SZ_TARJETA, h="h3"):
     return f'''<a class="pcard {cls}" href="/proyectos/{p['slug']}/" data-kind="{e(p['kind'])}">
   <div class="pcard__img">{img(p['imgs'][0], p['title'], sizes=sizes)}</div>
   <div class="pcard__meta"><span>{e(p['kind'])}</span><span>{fecha(p['date']).capitalize()}</span></div>
-  <h3>{e(p['title'])}</h3>
+  <{h}>{e(p['title'])}</{h}>
 </a>'''
 
 HERO_MOVIL = "(max-width:560px)"
@@ -289,9 +289,9 @@ ICONS = {
  "obra": '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 21h18M5 21V10l7-6 7 6v11M9 21v-6h6v6"/></svg>',
 }
 
-def servpanel(items):
+def servpanel(items, h="h3"):
     """items: (href, img, name, lead). Lista con vista previa fija al lado (sin imagen que siga al cursor)."""
-    lis = "".join(f'''<li><a href="{h}" data-i="{i}">{miniatura(im, '', 'mini')}<span class="servlist__txt"><h3>{e(n)}</h3><p>{e(l)}</p></span><span class="flecha">{ICON_FLECHA}</span></a></li>''' for i, (h, im, n, l) in enumerate(items))
+    lis = "".join(f'''<li><a href="{u}" data-i="{i}">{miniatura(im, '', 'mini')}<span class="servlist__txt"><{h}>{e(n)}</{h}><p>{e(l)}</p></span><span class="flecha">{ICON_FLECHA}</span></a></li>''' for i, (u, im, n, l) in enumerate(items))
     on = ' class="on"'
     prev = "".join(f'<img src="/img/{im}.webp" srcset="{srcset(im)}" sizes="36vw" alt="" {wh(im)} loading="lazy" decoding="async"{on if i == 0 else ""}>' for i, (h, im, n, l) in enumerate(items))
     return f'<div class="servpanel"><ul class="servlist">{lis}</ul><div class="servprev" aria-hidden="true">{prev}</div></div>'
@@ -436,7 +436,7 @@ def build_home():
 
 # ---------------------------------------------------------------- Servicios
 def build_servicios():
-    rows = servpanel([(f"/servicios/{s['slug']}/", s['img'], s['name'], s['lead']) for s in SERVICES])
+    rows = servpanel([(f"/servicios/{s['slug']}/", s['img'], s['name'], s['lead']) for s in SERVICES], h="h2")
     body = phero([("Inicio", "/"), ("Servicios", "/servicios/")], "Servicios de|construcción", "Remodelaciones, ampliaciones, quinchos, terrazas, pisos y pintura para casas, departamentos y oficinas en Santiago.", "quincho-terraza-interior-1") + f'''
 <section class="sec"><div class="wrap">{rows}</div></section>
 {proceso()}'''
@@ -670,7 +670,7 @@ def build_proyectos():
         if p["kind"] not in kinds: kinds.append(p["kind"])
     filt = '<button aria-pressed="true" data-kind="todos">Todos</button>' + "".join(f'<button aria-pressed="false" data-kind="{e(k)}">{e(k)}</button>' for k in kinds)
     projs = sorted(PROJECTS, key=lambda p: p["date"], reverse=True)
-    cards = "".join(pcard(p, "pcard--claro") for p in projs)
+    cards = "".join(pcard(p, "pcard--claro", h="h2") for p in projs)
     body = phero([("Inicio", "/"), ("Proyectos", "/proyectos/")], "Proyectos", "Obras ejecutadas por Constructora Aragón, con fotos del proceso y del resultado final.", "quincho-ampliacion-1", btns=False) + f'''
 <section class="sec"><div class="wrap"><div class="filtros" role="group" aria-label="Filtrar por tipo de obra">{filt}</div><p class="oculto" role="status" id="filtro-estado"></p><div class="grid-p">{cards}</div></div></section>'''
     page("/proyectos/", "Proyectos y obras realizadas | Constructora Aragón", "Portafolio de obras de Constructora Aragón: ampliaciones, quinchos, cocinas, baños, pisos, pintura y oficinas en Santiago.", body,

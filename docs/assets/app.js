@@ -59,29 +59,6 @@
     document.querySelectorAll('.hero .btns, .phero .btns, .form, .cta .btns').forEach(function (x) { io.observe(x); });
   }
 
-  /* ---------- Antes / después ---------- */
-  document.querySelectorAll('.ad').forEach(function (el) {
-    var btn = el.querySelector('.ad__tirador');
-    function set(p) { p = Math.max(2, Math.min(98, p)); el.style.setProperty('--pos', p + '%'); if (btn) btn.setAttribute('aria-valuenow', Math.round(p)); }
-    function fromEvent(e) { var r = el.getBoundingClientRect(); var x = (e.touches ? e.touches[0].clientX : e.clientX) - r.left; set(x / r.width * 100); }
-    var drag = false;
-    el.addEventListener('pointerdown', function (e) { drag = true; el.setPointerCapture(e.pointerId); fromEvent(e); });
-    el.addEventListener('pointermove', function (e) { if (drag) fromEvent(e); });
-    el.addEventListener('pointerup', function () { drag = false; });
-    el.addEventListener('pointercancel', function () { drag = false; });
-    if (btn) btn.addEventListener('keydown', function (e) {
-      var v = parseFloat(getComputedStyle(el).getPropertyValue('--pos')) || 50;
-      if (e.key === 'ArrowLeft') { set(v - 5); e.preventDefault(); }
-      if (e.key === 'ArrowRight') { set(v + 5); e.preventDefault(); }
-    });
-    set(50);
-    if (!reduce && hasGsap && window.ScrollTrigger) {
-      var o = { p: 82 };
-      gsap.to(o, { p: 38, duration: 1.6, ease: 'power3.inOut', onUpdate: function () { set(o.p); },
-        scrollTrigger: { trigger: el, start: 'top 70%', once: true } });
-    }
-  });
-
   /* ---------- Servicios: vista previa fija ---------- */
   document.querySelectorAll('.servpanel').forEach(function (p) {
     var imgs = p.querySelectorAll('.servprev img');
