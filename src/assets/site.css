@@ -2,8 +2,8 @@
 /* Constructora Aragón — rojo, negro y blanco. Tipografía: Archivo (eje de ancho). */
 :root{
   --negro:#111111;
-  --rojo:#E1251B;
-  --rojo-osc:#B81C14;
+  --rojo:#C72825;      /* el mismo rojo del logo */
+  --rojo-osc:#A01E1B;
   --blanco:#FFFFFF;
   --hormigon:#EEEDEA;
   --acero:#5F6367;
@@ -259,7 +259,7 @@ fieldset.campo{border:0;padding:0;margin:0;min-width:0}
 .campo select{appearance:none;-webkit-appearance:none;padding-right:44px;cursor:pointer;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23111' stroke-width='2.2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center/20px}
 .campo ::placeholder{color:#6b6f73;opacity:1}
 .campo [aria-invalid=true],.campo [aria-invalid=true]:focus{border-color:var(--rojo-osc);background-color:#fff6f5}
-.campo input:focus,.campo select:focus,.campo textarea:focus{outline:none;border-color:var(--negro);box-shadow:0 0 0 3px rgba(225,37,27,.18)}
+.campo input:focus,.campo select:focus,.campo textarea:focus{outline:none;border-color:var(--negro);box-shadow:0 0 0 3px rgba(199,40,37,.2)}
 .tipos{display:flex;flex-wrap:wrap;gap:8px}
 .tipos label{cursor:pointer;position:relative}
 .tipos input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
@@ -415,14 +415,13 @@ button[disabled]{cursor:wait}
 .js-anim [data-rise] .mask>span{transform:translateY(112%)}
 .js-anim [data-fade]{opacity:0;transform:translateY(28px)}
 .js-anim .cota__linea i{transform:scaleX(0)}
-/* La portada y las cabeceras se animan solo con CSS: la foto y el texto aparecen sin esperar al JavaScript */
-.hero [data-rise] .mask>span,.phero [data-rise] .mask>span{transform:none;animation:sube .8s var(--ease) both}
-.hero [data-rise] .mask:nth-child(2)>span,.phero [data-rise] .mask:nth-child(2)>span{animation-delay:.07s}
-.hero [data-fade],.phero [data-fade]{opacity:1;transform:none;animation:aparece .6s var(--ease) .05s both}
-.hero .btns[data-fade],.phero .btns[data-fade]{animation-delay:.12s}
-.hero__tile{animation:acerca 1.8s var(--ease) both}
+/* Las cabeceras interiores se animan solo con CSS. En la portada de Inicio el texto y los botones salen de inmediato, sin transición (LCP) */
+.hero [data-rise] .mask>span,.hero [data-fade]{opacity:1;transform:none}
+.phero [data-rise] .mask>span{transform:none;animation:sube .8s var(--ease) both}
+.phero [data-rise] .mask:nth-child(2)>span{animation-delay:.07s}
+.phero [data-fade]{opacity:1;transform:none;animation:aparece .6s var(--ease) .05s both}
+.phero .btns[data-fade]{animation-delay:.12s}
 @keyframes sube{from{transform:translateY(112%)}to{transform:none}}
-@keyframes acerca{from{transform:scale(1.06)}to{transform:none}}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none !important}
   .horiz__pista{width:auto;overflow-x:auto;padding-bottom:12px}
@@ -439,6 +438,39 @@ button[disabled]{cursor:wait}
 @media (max-width:400px){.pr figcaption{font-size:13px;padding:7px 9px;white-space:nowrap}}
 .js-anim [data-reveal]{clip-path:inset(0 0 100% 0)}
 .js-anim [data-reveal] img{transform:scale(1.15)}
+
+/* Visor de fotos */
+.zoom{display:block;height:100%;cursor:zoom-in;color:#fff}
+.pr .zoom{position:absolute;inset:0}.pr figcaption{pointer-events:none}
+.galeria figure,.pr figure{position:relative}
+.zoom:focus-visible{outline-offset:-3px}
+.zoom::after{content:"";position:absolute;right:10px;bottom:10px;width:36px;height:36px;border-radius:50%;background:rgba(17,17,17,.6) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2'%3E%3Cpath d='M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7'/%3E%3C/svg%3E") center/18px no-repeat;pointer-events:none;transition:background-color .2s}
+@media (max-width:400px){.pr .zoom::after{top:10px;bottom:auto}}
+@media (hover:hover){.zoom:hover::after{background-color:var(--rojo)}}
+@media (max-width:700px){.galeria .zoom{height:auto}}
+.visor{--aire:144px;position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#0c0c0c;color:#fff;overflow:hidden}
+.visor[open]{animation:visor .22s var(--ease)}
+.visor::backdrop{background:#0c0c0c}
+@keyframes visor{from{opacity:0}to{opacity:1}}
+.visor__pista{display:flex;height:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior:contain;scrollbar-width:none}
+.visor__pista::-webkit-scrollbar{display:none}
+.visor__foto{flex:0 0 100%;height:100%;margin:0;padding:68px 0 76px;display:grid;place-items:center;scroll-snap-align:center;scroll-snap-stop:always}
+/* entra completa en la pantalla y no se agranda más de 1,6 veces, para que no se vea borrosa */
+.visor__foto img{display:block;height:auto;aspect-ratio:var(--w)/var(--h);width:min(100vw,(100vh - var(--aire))*var(--w)/var(--h),var(--w)*1.6px);width:min(100vw,(100dvh - var(--aire))*var(--w)/var(--h),var(--w)*1.6px)}
+@media (min-width:901px){.visor__foto img{width:min(100vw - 200px,(100vh - var(--aire))*var(--w)/var(--h),var(--w)*1.6px)}}
+.visor button{position:absolute;z-index:1;width:48px;height:48px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;cursor:pointer;transition:background .2s,opacity .2s}
+.visor button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+@media (hover:hover){.visor button:hover{background:var(--rojo)}}
+.visor button[aria-disabled=true],.visor button[aria-disabled=true]:hover{opacity:.3;cursor:default;background:rgba(255,255,255,.14)}
+.visor svg{width:22px;height:22px}
+.visor__cerrar{top:10px;right:12px}
+.visor__ant{left:12px;bottom:14px}.visor__sig{right:12px;bottom:14px}
+.visor__n{position:absolute;z-index:1;left:20px;top:10px;line-height:48px;margin:0;font-weight:600;font-size:16px;font-variant-numeric:tabular-nums}
+.visor__txt{position:absolute;left:76px;right:76px;bottom:14px;min-height:48px;max-width:none;margin:0;display:grid;place-items:center;text-align:center;font-size:15px;line-height:1.35;color:rgba(255,255,255,.85)}
+.visor--una .visor__ant,.visor--una .visor__sig,.visor--una .visor__n{display:none}
+@media (min-width:901px){.visor__ant,.visor__sig{top:50%;bottom:auto;margin-top:-24px}.visor__ant{left:28px}.visor__sig{right:28px}.visor__cerrar{top:20px;right:28px}.visor__n{left:32px;top:20px}}
+/* teléfono girado: la foto usa casi todo el alto y los botones van a los lados */
+@media (max-height:480px){.visor{--aire:16px}.visor__foto{padding:8px 0}.visor__ant,.visor__sig{top:50%;bottom:auto;margin-top:-24px}.visor__txt{position:absolute;width:1px;min-height:0;height:1px;overflow:hidden;clip-path:inset(50%)}}
 
 /* Galería de obras */
 .mosaico{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-auto-rows:clamp(140px,15vw,220px);gap:clamp(8px,1vw,14px)}

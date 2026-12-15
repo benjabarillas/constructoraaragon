@@ -59,6 +59,84 @@
     document.querySelectorAll('.hero .btns, .phero .btns, .form, .cta .btns').forEach(function (x) { io.observe(x); });
   }
 
+  /* ---------- Visor de fotos: deslizar, flechas, Esc o tocar fuera para cerrar ---------- */
+  var fotos = document.querySelectorAll('a.zoom');
+  if (fotos.length && window.HTMLDialogElement && HTMLDialogElement.prototype.showModal) {
+    var visor = null, pista, total, actual, grupo, destino = null;
+    var crear = function () {
+      visor = document.createElement('dialog');
+      visor.className = 'visor';
+      visor.setAttribute('aria-label', 'Fotos de la obra');
+      visor.setAttribute('data-lenis-prevent', '');
+      var ico = function (d) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="' + d + '"/></svg>'; };
+      visor.innerHTML = '<p class="visor__n" aria-hidden="true"></p><button type="button" class="visor__cerrar" aria-label="Cerrar">' + ico('M5 5l14 14M19 5L5 19') + '</button>' +
+        '<div class="visor__pista" tabindex="-1"></div>' +
+        '<button type="button" class="visor__ant" aria-label="Foto anterior">' + ico('M15 5l-7 7 7 7') + '</button><button type="button" class="visor__sig" aria-label="Foto siguiente">' + ico('M9 5l7 7-7 7') + '</button>' +
+        '<p class="visor__txt" role="status"></p>';
+      document.body.appendChild(visor);
+      pista = visor.querySelector('.visor__pista');
+      visor.querySelector('.visor__cerrar').addEventListener('click', function () { visor.close(); });
+      visor.querySelector('.visor__ant').addEventListener('click', function () { ir(actual - 1, true); });
+      visor.querySelector('.visor__sig').addEventListener('click', function () { ir(actual + 1, true); });
+      pista.addEventListener('click', function (e) { if (e.target.tagName !== 'IMG') visor.close(); });
+      pista.addEventListener('scroll', function () {
+        var i = Math.round(pista.scrollLeft / pista.clientWidth);
+        // mientras avanza por las flechas manda el destino; al deslizar con el dedo, la posición
+        if (destino !== null) { if (Math.abs(pista.scrollLeft - destino * pista.clientWidth) < 2) destino = null; return; }
+        if (i !== actual && i >= 0 && i < total) marcar(i);
+      }, { passive: true });
+      ['touchstart', 'wheel', 'pointerdown'].forEach(function (ev) { pista.addEventListener(ev, function () { destino = null; }, { passive: true }); });
+      visor.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowLeft') { e.preventDefault(); ir(actual - 1, true); }
+        if (e.key === 'ArrowRight') { e.preventDefault(); ir(actual + 1, true); }
+      });
+      // al girar el teléfono, la foto actual sigue centrada
+      window.addEventListener('resize', function () { if (visor.open) ir(actual, false); });
+      visor.addEventListener('close', function () {
+        document.documentElement.style.overflow = '';
+        if (window.__lenis) window.__lenis.start();
+        grupo[actual].focus({ preventScroll: true });
+      });
+    };
+    var marcar = function (i) {
+      actual = i;
+      // solo se descargan la foto a la vista y sus vecinas
+      [i, i + 1, i - 1].forEach(function (k) { var im = pista.children[k] && pista.children[k].firstChild; if (im && !im.src) im.src = im.dataset.src; });
+      visor.querySelector('.visor__n').textContent = (i + 1) + ' / ' + total;
+      visor.querySelector('.visor__txt').textContent = grupo[i].querySelector('img').alt;
+      visor.querySelector('.visor__ant').setAttribute('aria-disabled', i === 0);
+      visor.querySelector('.visor__sig').setAttribute('aria-disabled', i === total - 1);
+    };
+    var ir = function (i, suave) {
+      if (i < 0 || i >= total) return;
+      destino = suave && !reduce ? i : null;
+      marcar(i);
+      pista.scrollTo({ left: i * pista.clientWidth, behavior: suave && !reduce ? 'smooth' : 'instant' });
+    };
+    fotos.forEach(function (a) {
+      a.addEventListener('click', function (e) {
+        if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+        e.preventDefault();
+        if (!visor) crear();
+        grupo = Array.from(a.closest('.galeria, .pr').querySelectorAll('a.zoom'));
+        total = grupo.length;
+        visor.classList.toggle('visor--una', total === 1);
+        pista.textContent = '';
+        grupo.forEach(function (g) {
+          var f = document.createElement('figure'), im = document.createElement('img');
+          f.className = 'visor__foto';
+          im.alt = g.querySelector('img').alt; im.dataset.src = g.getAttribute('href');
+          im.style.setProperty('--w', g.dataset.w); im.style.setProperty('--h', g.dataset.h);
+          f.appendChild(im); pista.appendChild(f);
+        });
+        document.documentElement.style.overflow = 'hidden';
+        if (window.__lenis) window.__lenis.stop();
+        visor.showModal();
+        ir(grupo.indexOf(a), false);
+      });
+    });
+  }
+
   /* ---------- Servicios: vista previa fija ---------- */
   document.querySelectorAll('.servpanel').forEach(function (p) {
     var imgs = p.querySelectorAll('.servprev img');

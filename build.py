@@ -110,10 +110,10 @@ def header(path, claro=True):
   </div>
 </header>'''
 
-def footer(msg):
+def footer(msg, cta=True):
     servs = "".join(f'<li><a href="/servicios/{s["slug"]}/">{e(s["name"])}</a></li>' for s in SERVICES)
     coms = "".join(f'<li><a href="/comunas/{c["slug"]}/">{e(c["name"])}</a></li>' for c in DESTACADAS)
-    return f'''<section class="cta">
+    cierre = f'''<section class="cta">
   <div class="wrap">
     {rise("¿Tienes un proyecto|en mente?", "h2")}
     <p data-fade>Conversemos sobre lo que necesitas. Cuéntanos tu proyecto por WhatsApp o con el formulario y te respondemos con una cotización.</p>
@@ -121,7 +121,8 @@ def footer(msg):
     {cota("Constructora Aragón")}
   </div>
 </section>
-<footer class="ftr">
+''' if cta else ""  # Contacto ya tiene el formulario
+    return cierre + f'''<footer class="ftr">
   <div class="wrap">
     <div class="ftr__top">
       <div class="ftr__marca"><span class="placa placa--ftr"><img src="/assets/logo.svg?v={_v("logo.svg")}" alt="Constructora Aragón" width="66" height="38"></span><p style="color:rgba(255,255,255,.7);max-width:34ch">Construcción, remodelación y ampliación en Santiago.</p></div>
@@ -180,7 +181,7 @@ def migas(items):
 def _v(rel):
     return hashlib.md5(open(os.path.join(SRC, "assets", rel), "rb").read()).hexdigest()[:8]
 
-def page(path, title, desc, body, og_img="default", ld=None, claro=True, preload="", indexar=True):
+def page(path, title, desc, body, og_img="default", ld=None, claro=True, preload="", indexar=True, cta=True):
     preload = preload or HERO["bg"]; msg = HERO["msg"]; HERO.update(bg="", msg=MSG)
     if path == "/":
         preload = (f'<link rel="preload" as="image" href="/img/{preload}-m.webp" media="{HERO_MOVIL}" fetchpriority="high">'
@@ -222,7 +223,7 @@ def page(path, title, desc, body, og_img="default", ld=None, claro=True, preload
 <main id="contenido">
 {body}
 </main>
-{footer(msg)}
+{footer(msg, cta)}
 <script src="/assets/vendor/gsap.min.js" defer></script>
 <script src="/assets/vendor/ScrollTrigger.min.js" defer></script>
 <script src="/assets/vendor/lenis.min.js" defer></script>
@@ -245,6 +246,10 @@ def pcard(p, cls="", sizes=SZ_TARJETA, h="h3"):
   <div class="pcard__meta"><span>{e(p['kind'])}</span><span>{fecha(p['date']).capitalize()}</span></div>
   <{h}>{e(p['title'])}</{h}>
 </a>'''
+
+def ampliable(name, alt, sizes):
+    """Foto de obra que se amplía en el visor (app.js). Sin JavaScript, el enlace abre la foto completa."""
+    return f'<a class="zoom" href="/img/{name}.webp" data-w="{DIMS[name][0]}" data-h="{DIMS[name][1]}" aria-label="Ampliar foto: {e(alt)}">{img(name, alt, sizes=sizes)}</a>'
 
 HERO_MOVIL = "(max-width:560px)"
 MSG = "Hola Constructora Aragón, quiero cotizar un proyecto."
@@ -398,8 +403,8 @@ def build_home():
 <section class="sec">
   <div class="wrap adbloque">
     <div class="pr">
-      <figure class="pr__a" data-reveal>{img(ad['before'], 'Casa durante la obra de ampliación', sizes=SZ_PAR)}<figcaption>Durante la obra</figcaption></figure>
-      <figure class="pr__b" data-reveal>{img(ad['after'], 'Terraza terminada', sizes=SZ_PAR)}<figcaption>Terminada</figcaption></figure>
+      <figure class="pr__a" data-reveal>{ampliable(ad['before'], 'Casa durante la obra de ampliación', SZ_PAR)}<figcaption>Durante la obra</figcaption></figure>
+      <figure class="pr__b" data-reveal>{ampliable(ad['after'], 'Terraza terminada', SZ_PAR)}<figcaption>Terminada</figcaption></figure>
     </div>
     <div>
       {rise("De la obra|a la terraza.")}
@@ -684,14 +689,14 @@ def build_proyectos():
         # ancho de cada foto en escritorio según cuántas hay (ver .galeria en site.css)
         def foto(k, i):
             ancho = "46vw" if n in (1, 2, 4) else "66vw" if k == 1 else "32vw"
-            return img(i, p["title"] if n == 1 else f"{p['title']}, foto {k} de {n}", sizes=f"{SZ_3X}(max-width:700px) 92vw, {ancho}")
+            return ampliable(i, p["title"] if n == 1 else f"{p['title']}, foto {k} de {n}", f"{SZ_3X}(max-width:700px) 92vw, {ancho}")
         gal = "".join(f"<figure>{foto(k, i)}</figure>" for k, i in enumerate(p["imgs"], 1))
         ad = ""
         if p.get("before"):
             ad = f'''<section class="sec sec--gris"><div class="wrap adbloque">
   <div class="pr">
-      <figure class="pr__a" data-reveal>{img(p['before'], p['title'] + ' durante la obra', sizes=SZ_PAR)}<figcaption>Durante la obra</figcaption></figure>
-      <figure class="pr__b" data-reveal>{img(p['after'], p['title'] + ' terminado', sizes=SZ_PAR)}<figcaption>Terminado</figcaption></figure>
+      <figure class="pr__a" data-reveal>{ampliable(p['before'], p['title'] + ' durante la obra', SZ_PAR)}<figcaption>Durante la obra</figcaption></figure>
+      <figure class="pr__b" data-reveal>{ampliable(p['after'], p['title'] + ' terminado', SZ_PAR)}<figcaption>Terminado</figcaption></figure>
   </div>
   <div>{rise("Proceso y|resultado")}<p data-fade style="margin-top:20px">Cada etapa de la obra, desde el inicio hasta la entrega.</p></div>
 </div></section>'''
@@ -760,7 +765,7 @@ def build_contacto():
   </div>
 </div></section>'''
     page("/contacto/", "Contacto y cotizaciones | Constructora Aragón", f"Solicita una cotización sin costo a Constructora Aragón por WhatsApp ({SITE['phone_display']}) o correo. Oficina en {SITE['address']}.", body,
-         ld=[ld_crumbs([("Inicio", "/"), ("Contacto", "/contacto/")]), ld_business()])
+         ld=[ld_crumbs([("Inicio", "/"), ("Contacto", "/contacto/")]), ld_business()], cta=False)
 
 def build_404():
     body = f'''<section class="phero" style="min-height:80svh;display:flex;align-items:center"><div class="wrap">{rise("Esta página|no existe.", "h1")}<p class="lead" data-fade>Puede que el enlace haya cambiado. Vuelve al inicio o revisa nuestros servicios.</p><div class="btns" data-fade style="margin-top:28px"><a class="btn btn--rojo" href="/">Ir al inicio</a><a class="btn btn--linea" href="/servicios/"><span>Ver servicios</span></a></div></div></section>'''
