@@ -190,27 +190,15 @@
     });
   }
 
-  /* ---------- Entrada del hero ---------- */
-  var tl = gsap.timeline({ defaults: { ease: 'expo.out' } });
-  var tiles = gsap.utils.toArray('.hero__tile');
-  if (tiles.length) {
-    tl.to(tiles, { clipPath: 'inset(0% 0 0 0)', duration: 1.5, stagger: .12, ease: 'expo.inOut' })
-      .to('.hero__tile img', { scale: 1, duration: 2.4, stagger: .12 }, '<');
-    tiles.forEach(function (t) {
-      gsap.to(t.querySelector('img'), { yPercent: 12, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
-    });
-  }
-  var heroRise = gsap.utils.toArray('.hero [data-rise]>span, .phero [data-rise]>span');
-  if (heroRise.length) tl.to(heroRise, { y: 0, duration: 1.2, stagger: .09 }, tiles.length ? '-=1.0' : 0);
-  var heroFade = gsap.utils.toArray('.hero [data-fade], .phero [data-fade], .banda [data-fade]');
-  if (heroFade.length) tl.to(heroFade, { opacity: 1, y: 0, duration: 1, stagger: .08 }, '-=.8');
-  var heroCota = gsap.utils.toArray('.hero .cota__linea i, .phero .cota__linea i');
-  if (heroCota.length) tl.to(heroCota, { scaleX: 1, duration: 1.3, ease: 'power3.inOut' }, '-=.9');
+  /* La entrada de la portada y las cabeceras va en CSS (site.css); aquí solo el desplazamiento de la foto */
+  gsap.utils.toArray('.hero__tile img').forEach(function (im) {
+    gsap.to(im, { yPercent: 12, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
+  });
 
   /* ---------- Revelados al hacer scroll ---------- */
   gsap.utils.toArray('[data-rise]').forEach(function (el) {
     if (el.closest('.hero, .phero')) return;
-    gsap.to(el.querySelectorAll(':scope>span'), { y: 0, duration: 1.1, ease: 'expo.out', stagger: .08, scrollTrigger: { trigger: el, start: 'top 88%' } });
+    gsap.to(el.querySelectorAll('.mask>span'), { y: 0, duration: 1.1, ease: 'expo.out', stagger: .08, scrollTrigger: { trigger: el, start: 'top 88%' } });
   });
   gsap.utils.toArray('[data-fade]').forEach(function (el) {
     if (el.closest('.hero, .phero')) return;

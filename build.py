@@ -14,7 +14,7 @@ C = {c["slug"]: c for c in COMUNAS}
 import unicodedata
 DESTACADAS = COMUNAS[:8]  # para el pie de página
 COMUNAS = sorted(COMUNAS, key=lambda c: unicodedata.normalize("NFD", c["name"]).encode("ascii", "ignore").decode().lower())
-OTRA_WA = None
+INDEXNOW = "2420abd91f54aeded27253bb3f246bbd"  # clave pública de IndexNow
 TODAY = date.today().isoformat()
 MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"]
 e = html.escape
@@ -46,10 +46,29 @@ def wh(name):
     w, h = DIMS[name]
     return f'width="{w}" height="{h}"'
 
-def img(name, alt, cls="", attrs="", lazy=True):
+ANCHOS = (240, 480, 800)  # versiones livianas opcionales en src/img/<ancho>/ (mismo nombre de archivo)
+VERSIONES = {n: [a for a in ANCHOS if os.path.exists(os.path.join(SRC, "img", str(a), n + ".webp"))] for n in DIMS}
+
+def srcset(name):
+    v = [f"/img/{a}/{name}.webp {a}w" for a in VERSIONES[name]]
+    return ", ".join(v + [f"/img/{name}.webp {DIMS[name][0]}w"])
+
+# Ancho de cada foto en pantalla. En celular va algo menor al real: a 3x de densidad la diferencia
+# no se ve y la descarga baja a la mitad.
+SZ_TARJETA = "(max-width:560px) 66vw, (max-width:900px) 46vw, 30vw"
+SZ_MEDIA = "(max-width:860px) 66vw, 46vw"
+SZ_FONDO = "(max-width:700px) 260px, 100vw"
+
+def img(name, alt, cls="", attrs="", lazy=True, sizes=SZ_MEDIA):
     c = f' class="{cls}"' if cls else ""
     l = ' loading="lazy"' if lazy else ' fetchpriority="high"'
-    return f'<img src="/img/{name}.webp" alt="{e(alt)}" {wh(name)}{c}{l} decoding="async" {attrs}>'
+    s = f' srcset="{srcset(name)}" sizes="{sizes}"' if VERSIONES[name] else ""
+    return f'<img src="/img/{name}.webp"{s} alt="{e(alt)}" {wh(name)}{c}{l} decoding="async" {attrs}>'
+
+def miniatura(name, alt, cls):
+    """Foto chica (hasta 84 px): siempre la versión de 240."""
+    src = f"/img/240/{name}.webp" if 240 in VERSIONES[name] else f"/img/{name}.webp"
+    return f'<img src="{src}" alt="{e(alt)}" width="84" height="84" class="{cls}" loading="lazy" decoding="async">'
 
 def clip(text, n=158):
     """Recorta una meta descripción en el último espacio antes de n caracteres."""
@@ -159,7 +178,11 @@ def _v(rel):
 
 def page(path, title, desc, body, og_img="default", ld=None, claro=True, preload="", indexar=True):
     preload = preload or HERO["bg"]; HERO["bg"] = ""
-    preload = f'<link rel="preload" as="image" href="/img/{preload}.webp" fetchpriority="high">' if preload else ""
+    if path == "/":
+        preload = (f'<link rel="preload" as="image" href="/img/{preload}-m.webp" media="{HERO_MOVIL}" fetchpriority="high">'
+                   f'<link rel="preload" as="image" href="/img/{preload}.webp" media="not all and {HERO_MOVIL}" fetchpriority="high">')
+    elif preload:
+        preload = f'<link rel="preload" as="image" href="/img/{preload}.webp" imagesrcset="{srcset(preload)}" imagesizes="{SZ_FONDO}" fetchpriority="high">'
     ld = list(ld or [])
     if indexar and not any(x.get("@id") == LD_EMPRESA["@id"] for x in ld):
         ld.insert(0, LD_EMPRESA)  # misma ficha de empresa (NAP) en todas las páginas
@@ -212,13 +235,14 @@ def page(path, title, desc, body, og_img="default", ld=None, claro=True, preload
 
 PAGES = []
 
-def pcard(p, cls=""):
+def pcard(p, cls="", sizes=SZ_TARJETA):
     return f'''<a class="pcard {cls}" href="/proyectos/{p['slug']}/" data-kind="{e(p['kind'])}">
-  <div class="pcard__img">{img(p['imgs'][0], p['title'])}</div>
+  <div class="pcard__img">{img(p['imgs'][0], p['title'], sizes=sizes)}</div>
   <div class="pcard__meta"><span>{e(p['kind'])}</span><span>{fecha(p['date']).capitalize()}</span></div>
   <h3>{e(p['title'])}</h3>
 </a>'''
 
+HERO_MOVIL = "(max-width:560px)"
 HERO = {"bg": ""}  # imagen de fondo del último phero: se precarga (es el LCP de las páginas interiores)
 
 def phero(path_items, title_lines, lead, bg, btns=True, extra=""):
@@ -226,7 +250,7 @@ def phero(path_items, title_lines, lead, bg, btns=True, extra=""):
     t = rise(title_lines, "h1")
     b = f'<div class="btns" data-fade><a class="btn btn--rojo" href="{wa("Hola Constructora Aragón, quiero cotizar: " + title_lines.replace("|", " "))}" target="_blank" rel="noopener">{ICON_WA}<span>Cotizar por WhatsApp</span></a><a class="btn btn--linea" href="/proyectos/"><span>Ver proyectos</span></a></div>' if btns else ""
     return f'''<section class="phero">
-  <div class="phero__fondo">{img(bg, "", lazy=False)}</div>
+  <div class="phero__fondo">{img(bg, "", lazy=False, sizes=SZ_FONDO)}</div>
   <div class="wrap">
     {migas(path_items)}
     {t}
@@ -266,9 +290,9 @@ ICONS = {
 
 def servpanel(items):
     """items: (href, img, name, lead). Lista con vista previa fija al lado (sin imagen que siga al cursor)."""
-    lis = "".join(f'''<li><a href="{h}" data-i="{i}">{img(im, n, 'mini')}<span class="servlist__txt"><h3>{e(n)}</h3><p>{e(l)}</p></span><span class="flecha">{ICON_FLECHA}</span></a></li>''' for i, (h, im, n, l) in enumerate(items))
+    lis = "".join(f'''<li><a href="{h}" data-i="{i}">{miniatura(im, '', 'mini')}<span class="servlist__txt"><h3>{e(n)}</h3><p>{e(l)}</p></span><span class="flecha">{ICON_FLECHA}</span></a></li>''' for i, (h, im, n, l) in enumerate(items))
     on = ' class="on"'
-    prev = "".join(f'<img src="/img/{im}.webp" alt="" {wh(im)} loading="lazy" decoding="async"{on if i == 0 else ""}>' for i, (h, im, n, l) in enumerate(items))
+    prev = "".join(f'<img src="/img/{im}.webp" srcset="{srcset(im)}" sizes="36vw" alt="" {wh(im)} loading="lazy" decoding="async"{on if i == 0 else ""}>' for i, (h, im, n, l) in enumerate(items))
     return f'<div class="servpanel"><ul class="servlist">{lis}</ul><div class="servprev" aria-hidden="true">{prev}</div></div>'
 
 def banda():
@@ -301,12 +325,12 @@ HOME_FAQ = [
 ]
 
 def build_home():
-    tiles = ["terraza-ampliacion-1", "quincho-carbon-gas-1", "cocina-isla-2", "quincho-terraza-interior-2", "enchape-ladrillo-1"]
-    mosaico = f'<div class="hero__tile">{img("terraza-ampliacion-1", "", lazy=False)}</div>' 
+    # En celular se usa un recorte vertical de la misma foto: pesa bastante menos
+    mosaico = (f'<picture class="hero__tile"><source media="{HERO_MOVIL}" srcset="/img/terraza-ampliacion-1-m.webp" width="640" height="{DIMS["terraza-ampliacion-1-m"][1]}">'
+               f'<img src="/img/terraza-ampliacion-1.webp" alt="" {wh("terraza-ampliacion-1")} fetchpriority="high" decoding="async"></picture>')
     servlist = servpanel([(f"/servicios/{s['slug']}/", s['img'], s['name'], s['lead']) for s in SERVICES])
     dest = ["ampliacion-terraza-casa", "quincho-carbon-y-gas", "remodelacion-total-de-cocina", "ampliacion-quincho-madera-nativa", "enchape-de-ladrillo-departamento", "pintura-de-piscina"]
-    cards = "".join(pcard(P[s]) for s in dest)
-    marquee = "".join(f"<span>{e(s['name'])}</span>" for s in SERVICES)
+    cards = "".join(pcard(P[s], sizes="(max-width:900px) 60vw, 38vw") for s in dest)
     pil = [("Compromiso", "Cumplimos lo que acordamos y trabajamos para alcanzar los objetivos de cada proyecto."),
            ("Calidad", "Buscamos buenos estándares de ejecución y cuidamos las terminaciones."),
            ("Planificación", "Una buena obra empieza con una correcta organización y coordinación."),
@@ -317,11 +341,11 @@ def build_home():
     gal = [("quincho-ampliacion-1", "ampliacion-quincho-madera-nativa"), ("cocina-isla-2", "remodelacion-total-de-cocina"), ("terraza-ampliacion-3", "ampliacion-terraza-casa"),
            ("enchape-ladrillo-1", "enchape-de-ladrillo-departamento"), ("quincho-carbon-gas-1", "quincho-carbon-y-gas"), ("piscina-3", "pintura-de-piscina"),
            ("quincho-terraza-interior-2", "ampliacion-quincho-madera-nativa"), ("piso-vinilico-3", "piso-vinilico-centro-kinesiologico"), ("bano-mueble", "remodelacion-de-bano")]
-    galeria = "".join(f'<a class="mos" href="/proyectos/{p}/">{img(i, P[p]["title"])}<span>{e(P[p]["title"])}</span></a>' for i, p in gal)
+    galeria = "".join(f'<a class="mos" href="/proyectos/{p}/">{img(i, "", sizes="(max-width:760px) 60vw, 40vw")}<span>{e(P[p]["title"])}</span></a>' for i, p in gal)
     tabs = "".join(f'<button role="tab" aria-selected="{"true" if c["slug"] == "las-condes" else "false"}" aria-controls="cm-{c["slug"]}" id="tb-{c["slug"]}">{e(c["name"])}</button>' for c in COMUNAS)
     otra_com = f'<a class="matriz__otra" href="{wa("Hola Constructora Aragón, quiero cotizar una obra en otra comuna: ")}" target="_blank" rel="noopener">Otra comuna</a>'
     paneles = "".join(f'''<div class="matriz__panel" role="tabpanel" id="cm-{c["slug"]}" aria-labelledby="tb-{c["slug"]}"{"" if c["slug"] == "las-condes" else " hidden"}>
-      <ul>{"".join(f'<li><a href="/servicios/{s["slug"]}/{c["slug"]}/">{img(s["img"], "", "matriz__img")}<span>{e(s["name"])}<small>en {e(c["name"])}</small></span></a></li>' for s in SERVICES)}</ul>
+      <ul>{"".join(f'<li><a href="/servicios/{s["slug"]}/{c["slug"]}/">{miniatura(s["img"], "", "matriz__img")}<span>{e(s["name"])}<small>en {e(c["name"])}</small></span></a></li>' for s in SERVICES)}</ul>
       <a class="matriz__mas" href="/comunas/{c["slug"]}/">Todo sobre {e(c["name"])}</a></div>''' for k, c in enumerate(COMUNAS))
     faqh = "".join(f'<details><summary>{e(q)}<i></i></summary><p>{e(a)}</p></details>' for q, a in HOME_FAQ)
     home_faq_html = f'''<section class="sec"><div class="wrap cols"><div>{rise("Preguntas|frecuentes")}<p class="muted" data-fade style="margin-top:20px">¿Otra duda? Escríbenos por <a href="{wa('Hola Constructora Aragón, tengo una consulta: ')}" target="_blank" rel="noopener">WhatsApp</a>.</p></div><div class="faq">{faqh}</div></div></section>'''
@@ -430,7 +454,7 @@ def build_servicios():
 <section class="sec"><div class="wrap cols">
   <div class="prosa">{rise("Qué incluye")}<div style="height:28px"></div><ul class="check">{inc}</ul>
     <p style="margin-top:28px" class="muted">El alcance final se define en la cotización según tu proyecto.</p></div>
-  <div class="foto" style="aspect-ratio:4/5">{img(s['img'], s['name'], attrs='data-parallax style="height:115%"' )}</div>
+  <div class="foto" style="aspect-ratio:4/5">{img(s['img'], s['name'], attrs='data-parallax style="height:115%"')}</div>
 </div></section>
 <section class="sec sec--gris"><div class="wrap">
   <div class="sec__cab">{rise("Obras de|" + s["short"].lower())}<p class="lead" data-fade>Proyectos reales ejecutados por Constructora Aragón.</p></div>
@@ -651,7 +675,9 @@ def build_proyectos():
     page("/proyectos/", "Proyectos y obras realizadas | Constructora Aragón", "Portafolio de obras de Constructora Aragón: ampliaciones, quinchos, cocinas, baños, pisos, pintura y oficinas en Santiago.", body,
          ld=[ld_crumbs([("Inicio", "/"), ("Proyectos", "/proyectos/")])], og_img="p-ampliacion-quincho-madera-nativa")
     for p in PROJECTS:
-        gal = "".join(f'<figure>{img(i, p["title"])}</figure>' for i in p["imgs"])
+        def foto(k, i):
+            return img(i, f"{p['title']}, foto {k} de {len(p['imgs'])}", sizes="(max-width:700px) 66vw, " + ("62vw" if k == 1 else "30vw"))
+        gal = "".join(f"<figure>{foto(k, i)}</figure>" for k, i in enumerate(p["imgs"], 1))
         ad = ""
         if p.get("before"):
             ad = f'''<section class="sec sec--gris"><div class="wrap adbloque">
@@ -779,6 +805,8 @@ def main():
         f.write(ROBOTS)
     with open(os.path.join(OUT, "llms.txt"), "w", encoding="utf-8") as f:
         f.write(llms_txt())
+    # IndexNow: archivo que prueba que el sitio es nuestro (lo usa indexnow.py para avisar a Bing y otros)
+    with open(os.path.join(OUT, INDEXNOW + ".txt"), "w") as f: f.write(INDEXNOW)
     with open(os.path.join(OUT, "CNAME"), "w") as f: f.write("constructoraaragon.cl\n")
     open(os.path.join(OUT, ".nojekyll"), "w").close()
     print(len(PAGES), "páginas")
