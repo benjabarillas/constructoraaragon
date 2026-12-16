@@ -4,7 +4,7 @@ Uso, después de `git push`:   python3 indexnow.py            compara HEAD~1 con
                               python3 indexnow.py <commit>   compara ese commit con HEAD
                               python3 indexnow.py --prueba   solo muestra las URLs, no envía nada
 Solo cuenta el contenido propio de cada página (título, descripción, datos estructurados y cuerpo):
-un cambio de estilos o del pie de página no obliga a avisar las 410 URLs."""
+un cambio de estilos o del pie de página no obliga a avisar todas las URLs."""
 import json, re, subprocess, sys, time, urllib.error, urllib.request
 from build import INDEXNOW
 from data import SITE

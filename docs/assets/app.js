@@ -192,6 +192,11 @@
     filtros.querySelectorAll('button').forEach(function (b) { if (tipo && b.dataset.kind === tipo) filtrar(b); });
   }
 
+  /* ---------- El formulario de Contacto llega con el servicio y la comuna de esta página ---------- */
+  if (document.body.dataset.cot) document.addEventListener('click', function (e) {
+    if (e.target.closest('a[href^="/contacto/"]')) try { sessionStorage.setItem('cot', document.body.dataset.cot); } catch (x) {}
+  });
+
   /* ---------- Formulario: copia por correo (FormSubmit) + WhatsApp ---------- */
   document.querySelectorAll('form[data-wa]').forEach(function (f) {
     var err = f.querySelector('.form__error');
@@ -213,6 +218,17 @@
       err.textContent = texto; err.classList.add('on');
       campo.focus();
     }
+    // Fuera de la zona de trabajo: se avisa, pero la solicitud se puede enviar igual
+    var com = f.elements.comuna, otra = f.querySelector('#f-otra'), textoOtra = f.querySelector('#t-otra');
+    var avisar = function () { otra.textContent = com.selectedOptions[0] && 'otra' in com.selectedOptions[0].dataset ? textoOtra.content.textContent : ''; };
+    com.addEventListener('change', avisar);
+    // Servicio y comuna de la página desde donde llegó
+    var cot = '';
+    try { cot = sessionStorage.getItem('cot') || ''; sessionStorage.removeItem('cot'); } catch (e) {}
+    cot = cot.split('|');
+    f.querySelectorAll('[name=tipo]').forEach(function (x) { if (cot[0] && x.dataset.slug === cot[0]) x.checked = true; });
+    Array.prototype.forEach.call(com.options, function (o) { if (cot[1] && o.dataset.slug === cot[1]) com.value = o.value; });
+    avisar(); addEventListener('pageshow', avisar);
     f.addEventListener('input', function (e) { if (e.target.getAttribute('aria-invalid')) limpiar(); });
     f.addEventListener('submit', function (e) {
       e.preventDefault();

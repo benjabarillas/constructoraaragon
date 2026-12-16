@@ -1,6 +1,6 @@
 # Constructora Aragón
 
-> Constructora Aragón es una empresa constructora fundada en 2018, con oficina en Asturias 257, Las Condes, Santiago de Chile. Ejecuta ampliaciones, remodelación de cocinas y baños, quinchos, terrazas y pérgolas, pisos, pintura y remodelaciones integrales para casas, departamentos, oficinas y locales en comunas de la Región Metropolitana.
+> Constructora Aragón es una empresa constructora fundada en 2018, con oficina en Asturias 257, Las Condes, Santiago de Chile. Ejecuta ampliaciones, remodelación de cocinas y baños, quinchos, terrazas y pérgolas, pisos, pintura y remodelaciones integrales para casas, departamentos, oficinas y locales en el sector oriente de Santiago, Chicureo y Santiago centro.
 
 - Razón social: Constructora e Inmobiliaria Aragón Limitada, RUT 76.850.155-6
 - Desde: 2018
@@ -9,7 +9,8 @@
 - WhatsApp: +56 9 8411 8639 (https://wa.me/56984118639)
 - Correo: construc.aragon@gmail.com
 - Instagram: https://www.instagram.com/aragonconstructora/
-- Cotización sin costo en todas las comunas: por WhatsApp, correo o el formulario de contacto; se recomienda enviar fotos del lugar, medidas aproximadas y la comuna de la obra.
+- Zona de trabajo: el sector oriente de Santiago, Chicureo y Santiago centro (Chicureo, Colina, Huechuraba, La Florida, La Reina, Las Condes, Lo Barnechea, Macul, Ñuñoa, Peñalolén, Providencia, Santiago Centro, Vitacura)
+- Cotización sin costo: por WhatsApp, correo o el formulario de contacto; se recomienda enviar fotos del lugar, medidas aproximadas y la comuna de la obra.
 
 ## Páginas principales
 
@@ -17,7 +18,7 @@
 - [Nosotros](https://constructoraaragon.cl/nosotros/): misión, visión y valores de la empresa
 - [Contacto](https://constructoraaragon.cl/contacto/): datos de contacto y formulario de cotización
 - [Proyectos](https://constructoraaragon.cl/proyectos/): portafolio de obras reales con fotos
-- [Comunas](https://constructoraaragon.cl/comunas/): comunas de Santiago donde trabajamos
+- [Comunas](https://constructoraaragon.cl/comunas/): zonas donde trabajamos
 
 ## Servicios
 
@@ -30,50 +31,64 @@
 - [Pintura](https://constructoraaragon.cl/servicios/pintura/): Pintura interior y exterior de casas, departamentos y oficinas, y pintura de piscinas.
 - [Remodelación integral](https://constructoraaragon.cl/servicios/remodelacion-integral/): Casas, departamentos y oficinas renovados por completo: tabiques, pisos, revestimientos, pintura y terminaciones.
 
-## Comunas
+## Dónde trabajamos
 
-- [Buin](https://constructoraaragon.cl/comunas/buin/): sector sur de Santiago, Provincia de Maipo
-- [Calera de Tango](https://constructoraaragon.cl/comunas/calera-de-tango/): sector sur de Santiago, Provincia de Maipo
-- [Cerrillos](https://constructoraaragon.cl/comunas/cerrillos/): sector poniente de Santiago, Provincia de Santiago
-- [Cerro Navia](https://constructoraaragon.cl/comunas/cerro-navia/): sector poniente de Santiago, Provincia de Santiago
-- [Colina y Chicureo](https://constructoraaragon.cl/comunas/colina/): sector norte de Santiago, Provincia de Chacabuco
-- [Conchalí](https://constructoraaragon.cl/comunas/conchali/): sector norte de Santiago, Provincia de Santiago
-- [El Bosque](https://constructoraaragon.cl/comunas/el-bosque/): sector sur de Santiago, Provincia de Santiago
-- [Estación Central](https://constructoraaragon.cl/comunas/estacion-central/): sector centro de Santiago, Provincia de Santiago
-- [Huechuraba](https://constructoraaragon.cl/comunas/huechuraba/): sector norte de Santiago, Provincia de Santiago
-- [Independencia](https://constructoraaragon.cl/comunas/independencia/): sector centro de Santiago, Provincia de Santiago
-- [La Cisterna](https://constructoraaragon.cl/comunas/la-cisterna/): sector sur de Santiago, Provincia de Santiago
-- [La Florida](https://constructoraaragon.cl/comunas/la-florida/): sector suroriente de Santiago, Provincia de Santiago
-- [La Granja](https://constructoraaragon.cl/comunas/la-granja/): sector sur de Santiago, Provincia de Santiago
-- [La Pintana](https://constructoraaragon.cl/comunas/la-pintana/): sector sur de Santiago, Provincia de Santiago
-- [La Reina](https://constructoraaragon.cl/comunas/la-reina/): sector oriente de Santiago, Provincia de Santiago
-- [Lampa](https://constructoraaragon.cl/comunas/lampa/): sector norte de Santiago, Provincia de Chacabuco
-- [Las Condes](https://constructoraaragon.cl/comunas/las-condes/): sector oriente de Santiago, Provincia de Santiago
-- [Lo Barnechea](https://constructoraaragon.cl/comunas/lo-barnechea/): sector oriente de Santiago, Provincia de Santiago
-- [Lo Espejo](https://constructoraaragon.cl/comunas/lo-espejo/): sector sur de Santiago, Provincia de Santiago
-- [Lo Prado](https://constructoraaragon.cl/comunas/lo-prado/): sector poniente de Santiago, Provincia de Santiago
-- [Macul](https://constructoraaragon.cl/comunas/macul/): sector suroriente de Santiago, Provincia de Santiago
-- [Maipú](https://constructoraaragon.cl/comunas/maipu/): sector poniente de Santiago, Provincia de Santiago
-- [Ñuñoa](https://constructoraaragon.cl/comunas/nunoa/): sector oriente de Santiago, Provincia de Santiago
-- [Padre Hurtado](https://constructoraaragon.cl/comunas/padre-hurtado/): sector poniente de Santiago, Provincia de Talagante
-- [Pedro Aguirre Cerda](https://constructoraaragon.cl/comunas/pedro-aguirre-cerda/): sector sur de Santiago, Provincia de Santiago
-- [Peñaflor](https://constructoraaragon.cl/comunas/penaflor/): sector poniente de Santiago, Provincia de Talagante
-- [Peñalolén](https://constructoraaragon.cl/comunas/penalolen/): sector oriente de Santiago, Provincia de Santiago
-- [Pirque](https://constructoraaragon.cl/comunas/pirque/): sector suroriente de Santiago, Provincia de Cordillera
-- [Providencia](https://constructoraaragon.cl/comunas/providencia/): sector oriente de Santiago, Provincia de Santiago
-- [Pudahuel](https://constructoraaragon.cl/comunas/pudahuel/): sector poniente de Santiago, Provincia de Santiago
-- [Puente Alto](https://constructoraaragon.cl/comunas/puente-alto/): sector suroriente de Santiago, Provincia de Cordillera
-- [Quilicura](https://constructoraaragon.cl/comunas/quilicura/): sector norte de Santiago, Provincia de Santiago
-- [Quinta Normal](https://constructoraaragon.cl/comunas/quinta-normal/): sector poniente de Santiago, Provincia de Santiago
-- [Recoleta](https://constructoraaragon.cl/comunas/recoleta/): sector centro de Santiago, Provincia de Santiago
-- [Renca](https://constructoraaragon.cl/comunas/renca/): sector norte de Santiago, Provincia de Santiago
-- [San Bernardo](https://constructoraaragon.cl/comunas/san-bernardo/): sector sur de Santiago, Provincia de Maipo
-- [San Joaquín](https://constructoraaragon.cl/comunas/san-joaquin/): sector sur de Santiago, Provincia de Santiago
-- [San Miguel](https://constructoraaragon.cl/comunas/san-miguel/): sector sur de Santiago, Provincia de Santiago
-- [San Ramón](https://constructoraaragon.cl/comunas/san-ramon/): sector sur de Santiago, Provincia de Santiago
-- [Santiago Centro](https://constructoraaragon.cl/comunas/santiago/): sector centro de Santiago, Provincia de Santiago
-- [Talagante](https://constructoraaragon.cl/comunas/talagante/): sector poniente de Santiago, Provincia de Talagante
-- [Vitacura](https://constructoraaragon.cl/comunas/vitacura/): sector oriente de Santiago, Provincia de Santiago
+- [Chicureo, Colina](https://constructoraaragon.cl/comunas/chicureo/): Quinchos, terrazas, pérgolas y ampliaciones en Chicureo, Colina: condominios, Piedra Roja y parcelas. Obras de exterior para casas con patio grande.
+- [Huechuraba](https://constructoraaragon.cl/comunas/huechuraba/): Ampliaciones, terrazas y pisos en Huechuraba: casas de condominio en Pedro Fontova y El Carmen, y oficinas en Ciudad Empresarial. Cotización sin costo.
+- [La Florida](https://constructoraaragon.cl/comunas/la-florida/): Ampliaciones, cocinas y pisos en La Florida: casas pareadas y villas de Walker Martínez, Rojas Magallanes y Trinidad, y departamentos cerca del Metro.
+- [La Reina](https://constructoraaragon.cl/comunas/la-reina/): Quinchos, pérgolas, terrazas y ampliaciones en La Reina para casas con patio: Larraín, Príncipe de Gales y La Reina Alta. Obras reales y cotización sin costo.
+- [Las Condes](https://constructoraaragon.cl/comunas/las-condes/): Constructora con oficina en Las Condes: cocinas, baños, ampliaciones y terrazas para casas y departamentos, desde El Golf hasta San Carlos de Apoquindo.
+- [Lo Barnechea](https://constructoraaragon.cl/comunas/lo-barnechea/): Quinchos, terrazas, pérgolas y ampliaciones en Lo Barnechea: La Dehesa, Los Trapenses, El Huinganal y Valle Escondido. Obras para terrenos en pendiente.
+- [Macul](https://constructoraaragon.cl/comunas/macul/): Ampliaciones, remodelación de baños y pintura en Macul: casas de barrio en Quilín, Los Plátanos y Exequiel Fernández. Renueva sin cambiarte de casa.
+- [Ñuñoa](https://constructoraaragon.cl/comunas/nunoa/): Remodelaciones en Ñuñoa: cocinas, baños, pintura y renovación de casas y departamentos, con atención a las zonas típicas como Villa Frei y Suárez Mujica.
+- [Peñalolén](https://constructoraaragon.cl/comunas/penalolen/): Ampliaciones, quinchos y cocinas en Peñalolén: casas de condominio, Peñalolén Alto y barrios consolidados. Conoce las reglas de la comuna antes de construir.
+- [Providencia](https://constructoraaragon.cl/comunas/providencia/): Remodelación de departamentos en Providencia: cocinas, baños, pintura y renovaciones completas en edificios antiguos y casas de barrio. Cotiza por WhatsApp.
+- [Santiago Centro](https://constructoraaragon.cl/comunas/santiago/): Remodelación de departamentos en Santiago Centro: cocinas, baños, pintura y obras completas en Lastarria, Brasil y Yungay.
+- [Vitacura](https://constructoraaragon.cl/comunas/vitacura/): Remodelación de casas y departamentos en Vitacura: cocinas, quinchos, terrazas y obras completas en Santa María de Manquehue, Lo Curro y Jardín del Este.
+
+## Servicios por zona
+
+- [Quinchos en Chicureo, Colina](https://constructoraaragon.cl/servicios/quinchos/chicureo/): Radier, techo y parrilla en una sola obra para patios que parten de cero.
+- [Terrazas y pérgolas en Chicureo, Colina](https://constructoraaragon.cl/servicios/terrazas-y-pergolas/chicureo/): Sombra y protección del viento para patios abiertos, con porcelanato o deck.
+- [Ampliaciones en Chicureo, Colina](https://constructoraaragon.cl/servicios/ampliaciones/chicureo/): Pieza de juegos, escritorio o terraza cerrada en casas de condominio.
+- [Ampliaciones en Huechuraba](https://constructoraaragon.cl/servicios/ampliaciones/huechuraba/): Segundo nivel, estar posterior y dormitorio extra en casas de Pedro Fontova.
+- [Terrazas y pérgolas en Huechuraba](https://constructoraaragon.cl/servicios/terrazas-y-pergolas/huechuraba/): Techos de terraza a continuación del living en casas de condominio.
+- [Pisos y porcelanato en Huechuraba](https://constructoraaragon.cl/servicios/pisos/huechuraba/): Vinílico y alfombra modular para oficinas; porcelanato para casas de condominio.
+- [Ampliaciones en La Florida](https://constructoraaragon.cl/servicios/ampliaciones/la-florida/): Comedor, dormitorio o cocina al patio trasero en casas pareadas.
+- [Remodelación de cocinas en La Florida](https://constructoraaragon.cl/servicios/remodelacion-de-cocinas/la-florida/): Cocina y comedor en un solo ambiente para casas pareadas, con muebles resistentes.
+- [Pisos y porcelanato en La Florida](https://constructoraaragon.cl/servicios/pisos/la-florida/): Porcelanato continuo en el primer piso y flotante en dormitorios de casas de villa.
+- [Quinchos en La Reina](https://constructoraaragon.cl/servicios/quinchos/la-reina/): Quinchos de ladrillo y hormigón a la sombra de los árboles del patio.
+- [Terrazas y pérgolas en La Reina](https://constructoraaragon.cl/servicios/terrazas-y-pergolas/la-reina/): Pérgolas de madera con parrón o techo, y patios renovados bajo los árboles.
+- [Ampliaciones en La Reina](https://constructoraaragon.cl/servicios/ampliaciones/la-reina/): Salas, talleres y dormitorios que se suman sin perder el jardín.
+- [Remodelación de cocinas en Las Condes](https://constructoraaragon.cl/servicios/remodelacion-de-cocinas/las-condes/): Cocinas abiertas con isla en departamentos de Apoquindo y casas de Los Dominicos.
+- [Remodelación de baños en Las Condes](https://constructoraaragon.cl/servicios/remodelacion-de-banos/las-condes/): Baños en suite, dobles lavamanos y revestimientos de gran formato.
+- [Ampliaciones en Las Condes](https://constructoraaragon.cl/servicios/ampliaciones/las-condes/): Estar al jardín, pieza en primer piso o segundo nivel en casas aisladas.
+- [Terrazas y pérgolas en Las Condes](https://constructoraaragon.cl/servicios/terrazas-y-pergolas/las-condes/): Terrazas techadas en casas y renovación de balcones amplios en departamentos.
+- [Quinchos en Lo Barnechea](https://constructoraaragon.cl/servicios/quinchos/lo-barnechea/): Quinchos familiares junto a la piscina, con leña, carbón o gas.
+- [Terrazas y pérgolas en Lo Barnechea](https://constructoraaragon.cl/servicios/terrazas-y-pergolas/lo-barnechea/): Decks y terrazas escalonadas que aprovechan la pendiente y la vista.
+- [Ampliaciones en Lo Barnechea](https://constructoraaragon.cl/servicios/ampliaciones/lo-barnechea/): Ampliaciones en terrenos amplios o con pendiente, unidas a terraza y piscina.
+- [Ampliaciones en Macul](https://constructoraaragon.cl/servicios/ampliaciones/macul/): Dormitorio con baño en primer piso y salas al patio en casas de ladrillo.
+- [Remodelación de baños en Macul](https://constructoraaragon.cl/servicios/remodelacion-de-banos/macul/): Baño completo nuevo en casas de barrio, o un segundo baño en el primer piso.
+- [Pintura en Macul](https://constructoraaragon.cl/servicios/pintura/macul/): Pintura completa de casas de barrio, con techumbre y humedad resueltas antes.
+- [Remodelación integral en Ñuñoa](https://constructoraaragon.cl/servicios/remodelacion-integral/nunoa/): Casas compradas para quedarse, renovadas por completo antes de la mudanza.
+- [Remodelación de cocinas en Ñuñoa](https://constructoraaragon.cl/servicios/remodelacion-de-cocinas/nunoa/): Cocinas que se abren al patio en casas y al living en departamentos de villa.
+- [Remodelación de baños en Ñuñoa](https://constructoraaragon.cl/servicios/remodelacion-de-banos/nunoa/): Segundo baño para casas antiguas y renovación completa del principal.
+- [Pintura en Ñuñoa](https://constructoraaragon.cl/servicios/pintura/nunoa/): Pintura interior y exterior para casas con fachada estucada, rejas y patio.
+- [Ampliaciones en Peñalolén](https://constructoraaragon.cl/servicios/ampliaciones/penalolen/): Segundo piso sobre estacionamiento y piezas hacia el patio, con permiso.
+- [Quinchos en Peñalolén](https://constructoraaragon.cl/servicios/quinchos/penalolen/): Quinchos lineales para patios chicos, contra el muro del fondo.
+- [Remodelación de cocinas en Peñalolén](https://constructoraaragon.cl/servicios/remodelacion-de-cocinas/penalolen/): Cocina abierta y despensa para casas de condominio de dos pisos.
+- [Remodelación de cocinas en Providencia](https://constructoraaragon.cl/servicios/remodelacion-de-cocinas/providencia/): Integrar la logia, abrir hacia el comedor y renovar redes en departamentos de varias décadas.
+- [Remodelación de baños en Providencia](https://constructoraaragon.cl/servicios/remodelacion-de-banos/providencia/): Cambio de tina por ducha y renovación de cañerías en baños de edificios con años.
+- [Remodelación integral en Providencia](https://constructoraaragon.cl/servicios/remodelacion-integral/providencia/): Departamentos completos puestos al día: redes, tabiques, pisos, cocina y baños.
+- [Pintura en Providencia](https://constructoraaragon.cl/servicios/pintura/providencia/): Pintura interior de departamentos con molduras, cielos altos y puertas de madera.
+- [Remodelación integral en Santiago Centro](https://constructoraaragon.cl/servicios/remodelacion-integral/santiago/): Departamentos, oficinas y casas antiguas renovados por completo en el centro.
+- [Remodelación de baños en Santiago Centro](https://constructoraaragon.cl/servicios/remodelacion-de-banos/santiago/): Baños chicos de torre y baños de época, con soluciones resistentes para arriendo.
+- [Remodelación de cocinas en Santiago Centro](https://constructoraaragon.cl/servicios/remodelacion-de-cocinas/santiago/): Cocinas compactas de un solo frente para torres, y recuperación de cocinas en edificios de época.
+- [Pintura en Santiago Centro](https://constructoraaragon.cl/servicios/pintura/santiago/): Pintura rápida entre arriendos, y restauración de muros en edificios antiguos.
+- [Remodelación integral en Vitacura](https://constructoraaragon.cl/servicios/remodelacion-integral/vitacura/): Renovación completa de casas y departamentos amplios, con detalle de terminaciones.
+- [Remodelación de cocinas en Vitacura](https://constructoraaragon.cl/servicios/remodelacion-de-cocinas/vitacura/): Cocina y comedor de diario unidos, con salida al jardín y muebles a medida.
+- [Quinchos en Vitacura](https://constructoraaragon.cl/servicios/quinchos/vitacura/): Quinchos techados con comedor exterior, en el patio de atrás y con salida de humo bien resuelta.
+- [Terrazas y pérgolas en Vitacura](https://constructoraaragon.cl/servicios/terrazas-y-pergolas/vitacura/): Pérgolas de madera o acero y pavimentos exteriores para patios de casas aisladas.
 
 ## Proyectos
 
